@@ -8,7 +8,6 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { signOutAction, switchTenantAction } from './actions.ts';
 
 export default async function AppPage() {
   const supabase = await createSupabaseServerClient();
@@ -34,19 +33,19 @@ export default async function AppPage() {
   const canAccessAdminZone = hasRequiredRole(activeTenant.role, 'admin');
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-8 px-6 py-12">
+    <section className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-8">
       <div className="space-y-3">
         <Badge variant="success">Sessão ativa • Tenant: {activeTenant.tenantName}</Badge>
-        <h1 className="font-display font-light text-5xl tracking-tight">Hub App</h1>
+        <h1 className="font-display font-light text-5xl tracking-tight">Dashboard</h1>
         <p className="text-[var(--color-fg-muted)]">
-          Você está autenticado e dentro da área protegida.
+          Casca da aplicação ativa com navegação, contexto de tenant e ações por role.
         </p>
       </div>
 
-      <Card className="max-w-2xl">
+      <Card>
         <CardHeader>
           <CardTitle>Identidade autenticada</CardTitle>
-          <CardDescription>Contexto inicial da Fase 1 para Auth + Tenancy.</CardDescription>
+          <CardDescription>Contexto atual da sessão autenticada.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <dl className="grid gap-2 text-sm">
@@ -67,49 +66,30 @@ export default async function AppPage() {
               <dd className="text-[var(--color-fg)]">{activeTenant.role}</dd>
             </div>
           </dl>
-
-          <form action={signOutAction}>
-            <Button type="submit" variant="secondary">
-              Sair da sessão
-            </Button>
-          </form>
         </CardContent>
       </Card>
 
-      <Card className="max-w-2xl">
+      <Card>
         <CardHeader>
-          <CardTitle>Trocar tenant</CardTitle>
+          <CardTitle>Atalhos de operação</CardTitle>
           <CardDescription>
-            Apenas tenants vinculados ao usuário autenticado podem ser selecionados.
+            Ações principais para validar a infraestrutura da plataforma neste ambiente.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {tenantResolution.memberships.map((membership) => {
-            const isActive = membership.tenantId === activeTenant.tenantId;
-
-            return (
-              <form
-                key={membership.tenantId}
-                action={switchTenantAction}
-                className="flex items-center gap-3"
-              >
-                <input type="hidden" name="tenantId" value={membership.tenantId} />
-                <Button
-                  type="submit"
-                  variant={isActive ? 'primary' : 'secondary'}
-                  disabled={isActive}
-                >
-                  {membership.tenantName}
-                </Button>
-                <span className="text-[var(--color-fg-subtle)] text-xs">{membership.role}</span>
-                {isActive ? <Badge variant="accent">Ativo</Badge> : null}
-              </form>
-            );
-          })}
+        <CardContent className="flex flex-wrap gap-3">
+          <Button asChild variant="secondary">
+            <Link href="/app/leads">Abrir Leads</Link>
+          </Button>
+          <Button asChild variant="secondary">
+            <Link href="/app/campaigns">Abrir Campanhas</Link>
+          </Button>
+          <Button asChild variant="secondary">
+            <Link href="/app/landing-pages">Abrir Landing Pages</Link>
+          </Button>
         </CardContent>
       </Card>
 
-      <Card className="max-w-2xl">
+      <Card>
         <CardHeader>
           <CardTitle>Acesso administrativo</CardTitle>
           <CardDescription>
@@ -129,7 +109,7 @@ export default async function AppPage() {
         </CardContent>
       </Card>
 
-      <Card className="max-w-2xl">
+      <Card>
         <CardHeader>
           <CardTitle>API type-safe</CardTitle>
           <CardDescription>
@@ -142,6 +122,6 @@ export default async function AppPage() {
           </Button>
         </CardContent>
       </Card>
-    </main>
+    </section>
   );
 }
