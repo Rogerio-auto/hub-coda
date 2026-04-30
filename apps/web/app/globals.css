@@ -1,0 +1,12 @@
+@import "@hub/ui/styles.css";
+
+/* Per-tenant accent overrides are applied via inline style on <html>.
+ * Keep this file surgical — all tokens live in @hub/ui. */
+
+html, body {
+  min-height: 100vh;
+}
+
+main {
+  min-height: calc(100vh - 56px);
+}

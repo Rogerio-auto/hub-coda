@@ -1,0 +1,66 @@
+# -----------------------------------------------------------------------------
+# Hub — Compose base (prod-like)
+# -----------------------------------------------------------------------------
+# This file defines the infrastructure needed to run the Hub platform locally
+# in a production-like mode. Dev-only overrides (hot reload, volume mounts,
+# debug ports) live in docker-compose.override.yml and are merged automatically
+# when you run `docker compose up` without -f flags.
+# -----------------------------------------------------------------------------
+
+name: hub
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hub-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+      POSTGRES_DB: hub
+      PGDATA: /var/lib/postgresql/data/pgdata
+    # Ports exposed only to localhost to avoid LAN exposure.
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - hub-postgres-data:/var/lib/postgresql/data
+      - ./scripts/db/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hub -d hub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [hub-net]
+
+  redis:
+    image: redis:7-alpine
+    container_name: hub-redis
+    restart: unless-stopped
+    command: [
+      "redis-server",
+      "--save", "60", "1",
+      "--appendonly", "yes",
+      "--maxmemory", "256mb",
+      "--maxmemory-policy", "allkeys-lru"
+    ]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - hub-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [hub-net]
+
+volumes:
+  hub-postgres-data:
+    name: hub-postgres-data
+  hub-redis-data:
+    name: hub-redis-data
+
+networks:
+  hub-net:
+    name: hub-net
+    driver: bridge

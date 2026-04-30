@@ -1,893 +1,722 @@
 # TASKS — Hub (Coda Comunidade)
 
-> **Este documento é a fonte da verdade de progresso do projeto.**
-> Todo agente de desenvolvimento que atuar neste repositório DEVE atualizar este arquivo ao completar, iniciar ou bloquear qualquer task.
+> Fonte de verdade de execução do projeto.
+> Este arquivo foi revalidado contra o código do repositório e contra o PRD em `docs/PRD.md` em `2026-04-28`.
 
 ---
 
-## Instruções para Agentes
+## Como usar
 
-### Como usar este documento
+1. Antes de começar qualquer item, leia este arquivo inteiro.
+2. Ao iniciar uma task, mude `[ ]` para `[→]` e adicione `@started: YYYY-MM-DD`.
+3. Ao concluir uma task, mude `[→]` para `[x]` e adicione `@done: YYYY-MM-DD`.
+4. Se houver bloqueio, use `[!]` com `@blocked:` e o motivo.
+5. Não marque uma task como concluída sem teste correspondente.
+6. Se uma task gerar subtrabalho não previsto, adicione abaixo do item pai.
+7. Se descobrir divergência entre PRD, arquitetura e código, registre na seção `Backlog Emergente`.
 
-1. **Antes de começar qualquer trabalho**, leia este arquivo inteiro para entender o estado atual.
-2. **Ao iniciar uma task**, mude o status de `[ ]` para `[→]` e adicione `@started: YYYY-MM-DD`.
-3. **Ao completar uma task**, mude o status de `[→]` para `[x]` e adicione `@done: YYYY-MM-DD`.
-4. **Ao encontrar um blocker**, mude o status para `[!]` e adicione `@blocked: motivo`.
-5. **Nunca delete tasks.** Se uma task for cancelada, mude para `[~]` e adicione `@cancelled: motivo`.
-6. **Ao criar sub-tasks** durante a execução, adicione sob a task pai com indentação.
-7. **Ao encontrar bugs ou débito técnico**, adicione na seção `Backlog Emergente` no final.
-
-### Legenda de Status
+### Legenda
 
 | Símbolo | Significado |
-|---------|-------------|
+|---|---|
 | `[ ]` | Não iniciada |
 | `[→]` | Em progresso |
-| `[x]` | Completa |
+| `[x]` | Concluída |
 | `[!]` | Bloqueada |
 | `[~]` | Cancelada |
 
-### Regras Invioláveis
+---
 
-- **Nenhuma task é "done" sem testes.** Se a task envolve lógica, tem teste. Se envolve UI, tem teste visual.
-- **TypeScript strict, zero `any`.** Se um agente introduzir `any`, a task não está completa.
-- **Zod em toda borda.** Inputs de API, webhooks e workers precisam de validação Zod.
-- **RLS em toda tabela multi-tenant.** Se uma tabela nova for criada, precisa de policy.
-- **Audit log em toda ação sensível.** Se a task envolve mutação de dados, precisa registrar em `audit_log`.
-- **Nenhum secret hardcoded.** Tudo via env var.
-- **Todo arquivo que existe tem conteúdo real.** Zero placeholders, zero TODO no código.
+## Snapshot Revalidado — 2026-04-28
 
-### Dependências entre Sprints
+### Implementado no repositório
 
-```
-Sprint 0 (Fundação) ──► Sprint 1-2 (Core) ──► Sprint 3 (WABA)
-                                            ──► Sprint 4 (Evolution)
-                                            ──► Sprint 5 (Landing Pages)
-                        Sprint 1-2 ────────────► Sprint 6 (Integrações)
-Sprint 0-6 ───────────────────────────────────► Sprint 7 (Hardening)
-```
+- [x] Monorepo Turborepo, pnpm workspaces, TypeScript strict, Biome e Vitest workspace.
+- [x] Base de banco com Drizzle, schemas principais, migration inicial, seed e policies RLS.
+- [x] Infra local com Docker Compose, Dockerfiles multi-stage e CI base.
+- [x] Base de segurança no web: headers, CORS, request id e rate limit.
+- [x] Base de design system: tokens, tema e primitivos UI.
+- [x] Logger estruturado, normalizador de telefone e health check.
+
+### Parcial / scaffold
+
+- [ ] `apps/web/lib/trpc/` existe, mas está vazio.
+- [ ] `apps/web/lib/supabase/` existe, mas a integração de auth não está fechada.
+- [ ] `apps/web/app/api/webhooks/` existe, mas está vazio.
+- [ ] `apps/web/app/api/v1/` existe, mas está vazio.
+- [ ] `apps/workers/src/processors/` existe, mas está vazio.
+- [ ] `packages/shared/src/clients/` existe, mas está vazio.
+- [ ] `packages/ui/src/components/command-palette/` existe, mas está vazio.
+- [ ] `packages/ui/src/components/data-table/` existe, mas está vazio.
+
+### Ausente
+
+- [ ] Auth funcional com Supabase Auth, RBAC e tenant cookie assinado.
+- [ ] tRPC e camada de API do produto.
+- [ ] Shell da aplicação, dashboard e navegação real.
+- [ ] CRUD de leads, tags, segmentos, import/export e merge.
+- [ ] Webhooks e integrações externas.
+- [ ] Workers BullMQ reais e filas operacionais.
+- [ ] Módulos de campanhas WABA e grupos.
+- [ ] Landing builder, publicação e analytics.
+- [ ] Observabilidade avançada, Sentry, OpenTelemetry, BetterStack.
+- [ ] Storybook, regressão visual, E2E, QA e hardening pré-go-live.
+- [ ] IaC com Terraform e CD de produção.
+
+### Risco de planejamento
+
+- [!] O backlog anterior marcava itens como concluídos sem evidência no código. A partir deste arquivo, o status deve refletir apenas o que estiver verificável no repositório e nos testes.
 
 ---
 
-## Sprint 0 — Fundação (3 dias)
+## Princípios Invioláveis
 
-> **Objetivo:** Monorepo funcional, CI rodando, DB com schema, infra local com Docker, segurança desde o commit zero.
-> **Critério de sucesso:** `pnpm dev` sobe tudo. `pnpm test` passa. `pnpm lint` limpo. `pnpm typecheck` sem erros.
-
-### S0.1 — Monorepo Turborepo
-
-- [ ] **S0.1.1** Inicializar monorepo com Turborepo @started: — @done: —
-  - Estrutura: `apps/web`, `apps/workers`, `packages/db`, `packages/ui`, `packages/shared`, `packages/config`
-  - `pnpm` como package manager (workspaces)
-  - `turbo.json` com pipelines: `build`, `dev`, `lint`, `typecheck`, `test`
-  - Root `package.json` com scripts de conveniência
-  - **Aceite:** `pnpm install` sem erros, `pnpm turbo run build` executa pipeline
-
-- [ ] **S0.1.2** Configurar TypeScript strict em todos os packages @started: — @done: —
-  - `tsconfig.base.json` no root com `strict: true`, `noUncheckedIndexedAccess: true`
-  - Cada package herda e estende
-  - Path aliases configurados (`@hub/db`, `@hub/ui`, `@hub/shared`, `@hub/config`)
-  - **Aceite:** `pnpm typecheck` passa em todos os packages
-
-- [ ] **S0.1.3** Configurar Biome para lint + format @started: — @done: —
-  - `biome.json` no root com config opinada
-  - Regras: no unused vars, no explicit any, consistent imports, sorted imports
-  - Integração com editor (VS Code settings)
-  - **Aceite:** `pnpm lint` roda sem erros em todos os packages
-
-- [ ] **S0.1.4** Configurar Vitest @started: — @done: —
-  - Config no root com workspace support
-  - Coverage com threshold mínimo: 80% statements, 100% para `packages/shared` (normalização, dedupe)
-  - Setup files para testes que precisam de env
-  - **Aceite:** `pnpm test` executa e passa (mesmo que com 0 testes inicialmente)
-
-### S0.2 — Banco de Dados (Drizzle + Supabase)
-
-- [ ] **S0.2.1** Configurar Drizzle ORM no `packages/db` @started: — @done: —
-  - `drizzle.config.ts` apontando para Supabase (via env var)
-  - Client factory com connection pool
-  - Modo local: string de conexão para Docker Postgres
-  - **Aceite:** import de `@hub/db` funciona em `apps/web` e `apps/workers`
-
-- [ ] **S0.2.2** Implementar schema de tenancy (`tenants`, `users`, `memberships`) @started: — @done: —
-  - Conforme PRD seção 3.1
-  - Types exportados (`Tenant`, `User`, `Membership`, `Role`)
-  - Enums como const objects (não string literals soltos)
-  - **Aceite:** `pnpm drizzle-kit generate` gera migration válida
-
-- [ ] **S0.2.3** Implementar schema de leads (`leads`, `tags`, `lead_tags`, `lead_events`) @started: — @done: —
-  - Conforme PRD seção 3.1
-  - Indexes conforme spec (tenant_phone_uniq, tenant_email_uniq, etc)
-  - Types TypeScript para `ConsentEvidence`, `CustomFields`
-  - **Aceite:** Migration gerada e aplicável
-
-- [ ] **S0.2.4** Implementar schema de messaging (`whatsapp_groups`, `waba_templates`, `campaigns`, `campaign_deliveries`) @started: — @done: —
-  - Conforme PRD seção 3.1
-  - Types para `CampaignPayload`, `AudienceQuery`, `TemplateVariable`
-  - Unique constraint em `campaign_deliveries(campaign_id, lead_id)` — crítico
-  - **Aceite:** Migration gerada e aplicável
-
-- [ ] **S0.2.5** Implementar schema de landing pages (`landing_pages`, `landing_submissions`) @started: — @done: —
-  - Conforme PRD seção 3.1
-  - Types para `LPSchema`, `PixelConfig`, `UtmParams`
-  - **Aceite:** Migration gerada e aplicável
-
-- [ ] **S0.2.6** Implementar schema de integrations e audit (`integrations`, `audit_log`) @started: — @done: —
-  - Conforme PRD seção 3.1
-  - `audit_log` como append-only (sem UPDATE/DELETE policy)
-  - **Aceite:** Migration gerada e aplicável
-
-- [ ] **S0.2.7** Escrever RLS policies para todas as tabelas @started: — @done: —
-  - Conforme PRD seção 3.2
-  - SELECT: qualquer membro do tenant pode ler
-  - INSERT/UPDATE/DELETE: owner, admin, operator
-  - `audit_log`: INSERT only para authenticated, SELECT para tenant members
-  - **Aceite:** SQL de policies em migration separada, testes de isolamento escritos
-
-- [ ] **S0.2.8** Criar seed script para desenvolvimento @started: — @done: —
-  - Tenant de teste com slug `dev`
-  - Usuário owner, admin, operator, viewer
-  - 50 leads com dados realistas BR (nomes, telefones, emails)
-  - 5 tags, 3 campanhas (draft, running, completed)
-  - **Aceite:** `pnpm db:seed` popula o banco sem erros
-
-- [ ] **S0.2.9** Migration runner automático @started: — @done: —
-  - Script que roda `drizzle-kit migrate` no boot (dev) e no deploy (prod)
-  - Verificação de migration pendente no health check
-  - **Aceite:** `pnpm db:migrate` aplica todas as migrations
-
-### S0.3 — Apps Scaffold
-
-- [ ] **S0.3.1** Scaffold Next.js 15 em `apps/web` @started: — @done: —
-  - App Router, RSC, Server Actions
-  - `next.config.ts` com `output: 'standalone'` (obrigatório para Docker)
-  - Tailwind v4 configurado
-  - Geist Sans + Geist Mono + Fraunces fonts
-  - Dark-first theme com variáveis OKLCH
-  - **Aceite:** `pnpm --filter web dev` sobe na porta 3000
-
-- [ ] **S0.3.2** Scaffold NestJS em `apps/workers` @started: — @done: —
-  - Standalone application (sem HTTP, só workers)
-  - BullMQ connection factory via Upstash Redis (env var)
-  - Logger com Pino estruturado
-  - Graceful shutdown
-  - **Aceite:** `pnpm --filter workers dev` inicia sem erros
-
-- [ ] **S0.3.3** Setup `packages/shared` @started: — @done: —
-  - Zod schemas compartilhados (phone, email, tenant slug, etc)
-  - Utility types (`Result<T, E>`, `Paginated<T>`, etc)
-  - Constants (roles, event types, campaign statuses)
-  - Normalizador de telefone E.164 (conforme PRD seção 4.1)
-  - **Aceite:** Importável de `@hub/shared` em web e workers
-
-- [ ] **S0.3.4** Setup `packages/ui` (Design System base) @started: — @done: —
-  - shadcn/ui inicializado com tema customizado
-  - Variáveis CSS OKLCH dark-first
-  - Componentes primitivos: Button, Input, Badge, Card, Dialog, Sheet, Tooltip
-  - Typography system (Geist Sans UI, Geist Mono code, Fraunces display)
-  - **Aceite:** Componentes renderizam corretamente em `apps/web`
-
-- [ ] **S0.3.5** Setup `packages/config` @started: — @done: —
-  - Biome config compartilhada
-  - TypeScript config base
-  - Tailwind preset compartilhado
-  - **Aceite:** Configs importáveis por todos os packages
-
-### S0.4 — Docker & Infra Local
-
-- [ ] **S0.4.1** Docker Compose para desenvolvimento local @started: — @done: —
-  - Serviços: Postgres 16 (porta 5432), Redis (porta 6379)
-  - Volumes nomeados para dados persistentes
-  - Health checks em todos os serviços
-  - Network dedicada `hub-network`
-  - **Aceite:** `docker compose up -d` sobe banco e cache, `pnpm dev` conecta
-
-- [ ] **S0.4.2** `.env.example` com todos os placeholders @started: — @done: —
-  - Categorizado por serviço (DB, Redis, Supabase, Meta, Evolution, etc)
-  - Valores placeholder `change-me-*` / `your-*-here`
-  - Documentação inline de cada variável
-  - **Aceite:** Copiar `.env.example` → `.env` e preencher = funciona
-
-- [ ] **S0.4.3** `.gitignore` completo @started: — @done: —
-  - node_modules, .next, dist, .env (não .env.example), .turbo, coverage, etc
-  - **Aceite:** `git status` limpo após install/build
-
-- [ ] **S0.4.4** `.dockerignore` em `apps/web` e `apps/workers` @started: — @done: —
-  - Conforme SKILL.md hm-init (lista completa)
-  - **Aceite:** Arquivo existe com conteúdo correto em cada app
-
-- [ ] **S0.4.5** Dockerfile multi-stage para `apps/web` (Next.js) @started: — @done: —
-  - Builder stage + runtime stage
-  - Non-root user `app`
-  - Standalone output
-  - **Aceite:** `docker build -t hub-web apps/web` builda sem erro
-
-- [ ] **S0.4.6** Dockerfile multi-stage para `apps/workers` (NestJS) @started: — @done: —
-  - Builder stage + runtime stage
-  - Non-root user `app`
-  - Sem flags de dev no CMD
-  - **Aceite:** `docker build -t hub-workers apps/workers` builda sem erro
-
-- [ ] **S0.4.7** Entrypoints separados dev/prod @started: — @done: —
-  - `entrypoint.sh` (prod) e `entrypoint.dev.sh` (dev) em cada app
-  - `docker-compose.override.yml` com volume mounts e entrypoints de dev
-  - **Aceite:** `docker compose up` = prod mode, `docker compose -f docker-compose.yml -f docker-compose.override.yml up` = dev mode
-
-### S0.5 — CI/CD
-
-- [ ] **S0.5.1** GitHub Actions: CI pipeline @started: — @done: —
-  - Trigger: push to main, PR
-  - Steps: install → lint (biome) → typecheck → test (vitest) → build
-  - Cache de pnpm store e turbo cache
-  - **Aceite:** PR verde = tudo passa
-
-- [ ] **S0.5.2** GitHub Actions: migration check @started: — @done: —
-  - Verifica que o schema Drizzle está em sync com as migrations
-  - `drizzle-kit check` no CI
-  - **Aceite:** PR que muda schema sem migration falha no CI
-
-- [ ] **S0.5.3** Dependabot / Renovate config @started: — @done: —
-  - Auto-update de deps com PR automático
-  - Agrupamento semanal
-  - **Aceite:** Config file no repo
-
-### S0.6 — Segurança Fundacional
-
-- [ ] **S0.6.1** Security headers no Next.js @started: — @done: —
-  - CSP estrito, HSTS, X-Content-Type-Options, X-Frame-Options
-  - Configurável via `next.config.ts` headers
-  - **Aceite:** Headers presentes em toda response, validado com `curl -I`
-
-- [ ] **S0.6.2** CORS configurável via env @started: — @done: —
-  - Middleware Next.js para CORS
-  - Allowed origins via `CORS_ORIGINS` env var (lista separada por vírgula)
-  - Default: nenhum origin (deny all)
-  - **Aceite:** Requests cross-origin funcionam só com origins configurados
-
-- [ ] **S0.6.3** Rate limiting com Upstash @started: — @done: —
-  - Rate limit middleware para rotas públicas (100 req/min por IP)
-  - Rate limit em webhooks (200 req/min por IP)
-  - Rate limit em API autenticada (1000 req/min por tenant)
-  - **Aceite:** 429 retornado quando limite excedido
-
-- [ ] **S0.6.4** `pnpm audit` limpo @started: — @done: —
-  - Zero vulnerabilidades HIGH ou CRITICAL
-  - Se houver, resolver ou documentar mitigação
-  - **Aceite:** `pnpm audit` sem HIGH/CRITICAL
-
-### S0.7 — Documentação
-
-- [ ] **S0.7.1** Criar `ARCHITECTURE.md` @started: — @done: —
-  - Stack e justificativa de cada escolha
-  - Diagrama de arquitetura
-  - Estrutura de pastas explicada
-  - Como rodar o projeto
-  - Ports e serviços
-  - Decisões de segurança
-  - **Aceite:** Um engenheiro senior entende o projeto em 10 minutos
-
-- [ ] **S0.7.2** README.md com setup rápido @started: — @done: —
-  - Pré-requisitos (Node 20+, pnpm 9+, Docker)
-  - Quick start em 3 passos
-  - Links para docs detalhados
-  - **Aceite:** Dev novo faz setup em 15 minutos
+- TypeScript strict, zero `any`, zero `@ts-ignore`, zero escape hatch sem justificativa técnica.
+- Zod em toda boundary: UI form, route handler, webhook, worker, client externo.
+- Toda feature multi-tenant precisa de enforcement em código e de proteção por RLS.
+- Toda mutação sensível precisa escrever em `audit_log`.
+- Toda integração externa precisa de autenticação, idempotência, retry/backoff e observabilidade.
+- Nenhuma task é concluída sem teste no nível correto.
+- Nenhuma interface é concluída sem revisão de acessibilidade, loading state, empty state e erro.
+- Nenhum deploy é concluído sem checklist de segurança, migração e rollback.
 
 ---
 
-## Sprint 1-2 — Core (2 semanas)
+## Critérios Globais de Pronto
 
-> **Objetivo:** Auth funcional, CRUD de leads completo, design system operacional, shell da aplicação.
-> **Dependência:** Sprint 0 completo.
+Uma task só pode virar `[x]` se atender, quando aplicável:
 
-### S1.1 — Auth & Multi-tenancy (M1)
-
-- [ ] **S1.1.1** Integrar Supabase Auth no Next.js @started: — @done: —
-  - SSR-compatible auth com `@supabase/ssr`
-  - Middleware de auth que protege rotas `/app/*`
-  - Redirect para login se não autenticado
-  - **Aceite:** Login/logout funcional, sessão persiste entre refreshes
-
-- [ ] **S1.1.2** Página de login (email + magic link) @started: — @done: —
-  - Design dark-first, tipografia editorial
-  - Input de email + botão "Enviar link mágico"
-  - Feedback de sucesso/erro com animação
-  - Rate limit no envio (1 por minuto por email)
-  - **Aceite:** Fluxo completo funciona, email chega, clique loga
-
-- [ ] **S1.1.3** Setup TOTP 2FA para owner/admin @started: — @done: —
-  - Enrollment flow com QR code (via Supabase MFA API)
-  - Challenge/verify no login
-  - Obrigatório para roles `owner` e `admin`, opcional para demais
-  - Recovery codes (10, gerados no enrollment)
-  - **Aceite:** Não é possível acessar como owner/admin sem 2FA
-
-- [ ] **S1.1.4** Seletor de tenant @started: — @done: —
-  - Cookie `__tenant` assinado (httpOnly, secure, sameSite=lax)
-  - Middleware que resolve `tenantId` do cookie
-  - Se usuário tem 1 tenant → auto-select
-  - Se múltiplos → tela de seleção
-  - **Aceite:** Requisições sempre carregam `tenantId` no contexto
-
-- [ ] **S1.1.5** Sistema de convites @started: — @done: —
-  - Endpoint para owner/admin convidar por email
-  - JWT curto (TTL 48h) com payload: `{ tenantId, email, role }`
-  - Página de aceitação de convite
-  - Se usuário não existe → cria conta + membership
-  - Se existe → adiciona membership
-  - **Aceite:** Convite funciona end-to-end, JWT expira corretamente
-
-- [ ] **S1.1.6** RBAC middleware @started: — @done: —
-  - Middleware reutilizável que valida role do usuário no tenant
-  - Decorator/helper: `requireRole(['owner', 'admin'])`
-  - Retorna 403 se role insuficiente
-  - **Aceite:** Viewer não consegue executar ações de operator, testes de permissão passam
-
-- [ ] **S1.1.7** Testes de isolamento multi-tenant @started: — @done: —
-  - Teste: usuário do Tenant A NÃO consegue ver dados do Tenant B
-  - Teste: RLS previne acesso direto via SQL
-  - Teste: troca de tenant funciona corretamente
-  - **Aceite:** 100% dos testes de isolamento passando
-
-### S1.2 — Shell da Aplicação (UI)
-
-- [ ] **S1.2.1** Layout principal da aplicação @started: — @done: —
-  - Sidebar com navegação (collapsible)
-  - Header com breadcrumb, user menu, tenant selector
-  - Main content area com max-width e padding
-  - Responsive (sidebar → bottom nav em mobile)
-  - Dark theme como default
-  - **Aceite:** Shell renderiza, navegação funciona, visual alinhado com Linear/Stripe
-
-- [ ] **S1.2.2** Command Palette (⌘K) @started: — @done: —
-  - Dialog global ativado por `⌘K` / `Ctrl+K`
-  - Busca por: leads (nome/telefone), páginas do app, ações rápidas
-  - Keyboard navigation (↑↓ Enter Esc)
-  - Resultados agrupados por categoria
-  - **Aceite:** ⌘K abre, busca funciona, navega corretamente
-
-- [ ] **S1.2.3** Sistema de notificações (toast + in-app) @started: — @done: —
-  - Toast para feedback imediato (sucesso, erro, info)
-  - Lista de notificações persistentes (in-app, baseada em Realtime)
-  - Badge de contagem no header
-  - **Aceite:** Ações disparam toast, notificações aparecem em realtime
-
-- [ ] **S1.2.4** Empty states ilustrados @started: — @done: —
-  - Componente reutilizável `EmptyState` com ilustração, título, descrição, CTA
-  - Ilustrações únicas para: leads, campanhas, landing pages, tags
-  - **Aceite:** Cada seção sem dados mostra empty state útil e bonito
-
-- [ ] **S1.2.5** Loading states (skeletons) @started: — @done: —
-  - Skeleton components para: DataTable, Card, List, Detail page
-  - Shimmer animation sutil
-  - **Aceite:** Toda transição de loading mostra skeleton, nunca tela em branco
-
-### S1.3 — Leads (M2)
-
-- [ ] **S1.3.1** Normalizador de telefone E.164 @started: — @done: —
-  - Implementar conforme PRD seção 4.1 em `packages/shared`
-  - Suporte a BR (com/sem DDI, com/sem 9º dígito)
-  - **Aceite:** 100% de cobertura de testes, todos os edge cases BR cobertos
-
-- [ ] **S1.3.2** tRPC router para leads CRUD @started: — @done: —
-  - `leads.list` (paginado, filtro por tags, busca full-text)
-  - `leads.get` (by ID, com timeline de eventos)
-  - `leads.create` (normalização + dedupe por phone/email)
-  - `leads.update` (partial update, audit log)
-  - `leads.delete` (soft delete, audit log)
-  - Zod validation em todos os inputs
-  - `tenant_id` injetado automaticamente pelo middleware
-  - **Aceite:** CRUD completo funcional via tRPC, testes passando
-
-- [ ] **S1.3.3** Busca full-text com pg_trgm @started: — @done: —
-  - Index GIN em `leads(full_name, phone_e164, email)` usando `pg_trgm`
-  - Query com `similarity()` + threshold
-  - Fallback para ILIKE se input curto demais
-  - **Aceite:** Busca por nome parcial, telefone parcial retorna resultados relevantes
-
-- [ ] **S1.3.4** Página de listagem de leads @started: — @done: —
-  - `DataTable` com colunas: Nome, Telefone, Email, Tags, Fonte, Criado em
-  - Virtualização para performance (react-virtual ou tanstack-table virtual)
-  - Filtros inline por tag, fonte, data
-  - Ordenação por qualquer coluna
-  - Seleção múltipla com ações em batch (tag, delete)
-  - Busca global no topo
-  - **Aceite:** Tabela renderiza 1000+ leads sem lag, filtros funcionam, visual world-class
-
-- [ ] **S1.3.5** Página de detalhe do lead @started: — @done: —
-  - Header com nome, telefone, email, tags
-  - Timeline de eventos (realtime)
-  - Painel lateral com custom fields
-  - Ações: editar, adicionar tag, merge, delete
-  - **Aceite:** Detalhe carrega, timeline atualiza em realtime
-
-- [ ] **S1.3.6** Formulário de criação/edição de lead @started: — @done: —
-  - Sheet lateral (não página inteira)
-  - Campos: nome, telefone (com normalização visual), email, tags, custom fields
-  - Validação Zod em tempo real
-  - Dedupe check antes de salvar (avisa se lead similar existe)
-  - **Aceite:** Criar/editar funciona, dedupe detecta duplicatas
-
-- [ ] **S1.3.7** Import CSV @started: — @done: —
-  - Upload de arquivo CSV
-  - Step 1: Preview das primeiras 10 linhas
-  - Step 2: Mapeamento de colunas (drag-and-drop ou select)
-  - Step 3: Preview de normalização (mostra o que vai mudar)
-  - Step 4: Import com progresso e relatório de erros
-  - Processamento server-side via Server Action
-  - Dedupe durante import (merge ou skip)
-  - **Aceite:** CSV de 2000 linhas importa corretamente, erros reportados, sem duplicatas
-
-- [ ] **S1.3.8** Export CSV/JSON @started: — @done: —
-  - Export da lista atual (com filtros aplicados)
-  - Respeita LGPD: só exporta leads com consent válido
-  - Download como CSV ou JSON
-  - Registro em audit_log
-  - **Aceite:** Export funciona, audit registrado
-
-- [ ] **S1.3.9** Merge de leads duplicados @started: — @done: —
-  - UI para selecionar 2 leads e fazer merge
-  - Preview do resultado do merge (qual campo vence)
-  - Estratégia: keep most recent, merge tags, merge events
-  - Audit log do merge
-  - **Aceite:** Merge funciona, dados preservados, audit registrado
-
-- [ ] **S1.3.10** Endpoints LGPD (auto-serviço) @started: — @done: —
-  - `GET /api/me/data-export` — retorna todos os dados do lead (by phone/email autenticado)
-  - `DELETE /api/me/erase` — soft delete + anonimização
-  - Rate limited, autenticado por token de curta duração
-  - Registro em audit_log e consent_log
-  - **Aceite:** Endpoints funcionam, LGPD art. 18 atendido
-
-### S1.4 — Tags & Segmentação (M3)
-
-- [ ] **S1.4.1** CRUD de tags @started: — @done: —
-  - tRPC router: `tags.list`, `tags.create`, `tags.update`, `tags.delete`
-  - Tags de sistema (criadas por integrações) são read-only na UI
-  - Cores selecionáveis
-  - **Aceite:** CRUD funcional, tags de sistema protegidas
-
-- [ ] **S1.4.2** Aplicar/remover tags em leads @started: — @done: —
-  - Ação individual e em batch (seleção múltipla na DataTable)
-  - Autocomplete de tags existentes
-  - **Aceite:** Tags aplicadas aparecem no lead, batch funciona
-
-- [ ] **S1.4.3** Segmentos salvos (AudienceQuery) @started: — @done: —
-  - tRPC router para salvar/listar/deletar segmentos
-  - `AudienceQuery`: `{ includeTagIds, excludeTagIds, filters: { source?, createdAfter?, createdBefore? } }`
-  - **Aceite:** Segmento salva e restaura corretamente
-
-- [ ] **S1.4.4** AudienceBuilder (UI) @started: — @done: —
-  - Builder visual de query
-  - Include tags (multi-select com autocomplete)
-  - Exclude tags (multi-select)
-  - Filtros adicionais: fonte, data de criação
-  - Preview de count em tempo real (debounced, 500ms)
-  - Preview de amostra (5 leads)
-  - **Aceite:** Builder funciona, count é preciso, UX fluida
-
-### S1.5 — Observabilidade (M10)
-
-- [ ] **S1.5.1** Logger estruturado com Pino @started: — @done: —
-  - Logger factory em `packages/shared`
-  - Campos padrão: `tenant_id`, `request_id`, `user_id`, `timestamp`
-  - Level configurável via env (dev: debug, prod: info)
-  - **Aceite:** Logs estruturados aparecem no console
-
-- [ ] **S1.5.2** Middleware de request_id @started: — @done: —
-  - Gera UUID por request, propaga em headers e logs
-  - Header: `X-Request-Id`
-  - **Aceite:** Toda response tem `X-Request-Id`, logs correlacionam
-
-- [ ] **S1.5.3** Health check endpoint @started: — @done: —
-  - `GET /api/health` — verifica DB, Redis
-  - Retorna status de cada dependência
-  - HTTP 200 se tudo ok, 503 se algum down
-  - **Aceite:** Endpoint funciona, reflete estado real das dependências
-
-- [ ] **S1.5.4** Audit log service @started: — @done: —
-  - Função `auditLog.record({ tenantId, actorUserId, action, resourceType, resourceId, diff, ip })`
-  - Chamada em toda mutação sensível
-  - Append-only (sem update/delete)
-  - **Aceite:** Mutations registram em audit_log
-
-- [ ] **S1.5.5** Sentry setup (frontend + backend) @started: — @done: —
-  - Sentry SDK em `apps/web` (client + server)
-  - Error boundaries React com Sentry reporting
-  - Source maps upload no build
-  - **Aceite:** Erros aparecem no Sentry com stack trace correto
+- Teste unitário da lógica de domínio.
+- Teste de integração da boundary.
+- Teste de isolamento multi-tenant quando tocar dados.
+- Logs com `tenant_id`, `request_id`, `user_id` ou equivalente.
+- Telemetria mínima: erro observável, estado auditável, métrica ou evento relevante.
+- Documentação atualizada em `docs/` ou no próprio `README` operacional.
+- Sem regressão em `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
 
 ---
 
-## Sprint 3 — WABA (1 semana)
+## Fase 0 — Revalidação da Base
 
-> **Objetivo:** Integração completa com Meta Cloud API, sync de templates, disparo com dedupe e throttle.
-> **Dependência:** Sprint 1-2 (leads, tags, audience builder).
+> Objetivo: fechar as lacunas entre o que a fundação prometeu e o que realmente existe no código.
 
-### S3.1 — Meta Cloud API Integration (M5)
+### F0.1 — Higiene de fundação
 
-- [ ] **S3.1.1** Client wrapper para Meta Cloud API @started: — @done: —
-  - `packages/shared/meta-waba-client.ts`
-  - Métodos: `sendTemplate()`, `getTemplates()`, `getMessageStatus()`
-  - Retry com backoff exponencial
-  - Rate limit awareness (respeitar headers da Meta)
-  - Zod schemas para responses da Meta
-  - **Aceite:** Client testável, retries funcionam, types corretos
+- [x] **F0.1.1** Revalidar todos os itens marcados como concluídos no backlog antigo @started: 2026-04-28 @done: 2026-04-28
+  - Conferir especialmente Storybook, testes de RLS, migration runner no boot e critérios de aceite realmente executáveis.
+  - Corrigir documentação onde o status histórico divergir do código.
+  - **Aceite:** backlog, docs e código descrevem a mesma realidade.
 
-- [ ] **S3.1.2** Sync de templates WABA @started: — @done: —
-  - Job BullMQ: `waba.sync-templates`
-  - Fetch `GET /{business_account_id}/message_templates` → upsert em `waba_templates`
-  - Trigger: manual + cron a cada 6h
-  - **Aceite:** Templates sincronizados, status refletido corretamente
+- [x] **F0.1.2** Fechar cobertura mínima real dos packages de base @started: 2026-04-28 @done: 2026-04-28
+  - `packages/shared`: cobertura de 100% nos utilitários críticos.
+  - `packages/db`: testes de schema, migrate e seed.
+  - **Aceite:** `pnpm test --coverage` passa com thresholds reais e úteis.
 
-- [ ] **S3.1.3** UI de templates WABA @started: — @done: —
-  - Listagem de templates com status (APPROVED/PENDING/REJECTED)
-  - Botão de sync manual
-  - Preview do template (renderização WhatsApp-like)
-  - **Aceite:** Templates listados, preview fiel ao formato WhatsApp
+- [x] **F0.1.3** Adicionar testes automatizados para policies RLS @started: 2026-04-28 @done: 2026-04-28
+  - Casos de leitura autorizada, escrita autorizada e vazamento cross-tenant negado.
+  - Cobrir `audit_log` append-only e tabelas sensíveis.
+  - **Aceite:** suíte falha ao remover isolamento.
 
-- [ ] **S3.1.4** Worker de disparo WABA @started: — @done: —
-  - Conforme PRD seção 4.4
-  - BullMQ worker com concurrency=5, limiter 20/min
-  - Retry exponencial (5 attempts, 2s base)
-  - Insert com `onConflictDoNothing` para dedupe
-  - Update delivery status (sent → delivered → read via webhook)
-  - **Aceite:** Disparo funciona, deduplicação garante 0% duplicidade, retry funciona
+- [x] **F0.1.4** Criar docs operacionais mínimas de ambiente @started: 2026-04-28 @done: 2026-04-28
+  - Quais env vars são obrigatórias, opcionais e de produção.
+  - Como rodar banco local, migrate, seed, workers e web.
+  - **Aceite:** um novo dev consegue subir ambiente sem leitura implícita do código.
 
-- [ ] **S3.1.5** Webhook de status WABA @started: — @done: —
-  - `POST /api/webhooks/meta` com verificação HMAC
-  - Processar: `message.sent`, `message.delivered`, `message.read`, `message.failed`
-  - Atualizar `campaign_deliveries` com timestamps
-  - Idempotência por `message_id`
-  - **Aceite:** Status atualiza em realtime, idempotente
+### F0.2 — Base de UI e DX ainda faltante
 
-- [ ] **S3.1.6** UI de criação de campanha WABA @started: — @done: —
-  - Step 1: Nome + seleção de template WABA
-  - Step 2: Mapeamento de variáveis do template → campos do lead
-  - Step 3: AudienceBuilder (reusar de S1.4.4)
-  - Step 4: Agendamento (agora ou data/hora futura)
-  - Step 5: Review + confirmar
-  - **Aceite:** Campanha criada, validação impede template não-APPROVED, UX fluida
+- [x] **F0.2.1** Configurar Storybook no `packages/ui` @started: 2026-04-28 @done: 2026-04-28
+  - Dark/light toggle.
+  - Tokens globais carregados corretamente.
+  - Histórias para todos os primitivos.
+  - **Aceite:** `pnpm storybook` sobe e renderiza os componentes base.
 
-- [ ] **S3.1.7** Dashboard de campanha em tempo real @started: — @done: —
-  - Métricas: total, queued, sent, delivered, read, replied, failed
-  - Gráfico de progresso ao longo do tempo
-  - Lista de deliveries com status individual
-  - Atualização via Supabase Realtime
-  - **Aceite:** Dashboard atualiza em realtime, números precisos
+- [x] **F0.2.2** Adicionar visual regression para o design system @started: 2026-04-28 @done: 2026-04-28
+  - Chromatic ou fluxo equivalente no CI.
+  - Baseline de estados default, hover, focus, disabled e error.
+  - **Aceite:** PR com regressão visual falha.
 
-### S3.2 — Deduplicação Cross-canal
-
-- [ ] **S3.2.1** Implementar build-audience com dedupe @started: — @done: —
-  - Conforme PRD seção 4.2
-  - Excluir leads que já receberam campanha no mesmo canal na mesma janela
-  - `channel_priority` por campanha
-  - **Aceite:** Testes de dedupe passam, zero duplicidade garantida
+- [x] **F0.2.3** Completar a especificação dos componentes complexos em `DESIGN_SYSTEM.md` @started: 2026-04-28 @done: 2026-04-28
+  - `DataTable`, `CommandPalette`, `AudienceBuilder`, `MessageComposer`, `LandingBuilder`.
+  - Estados, variações, comportamentos e acessibilidade.
+  - **Aceite:** spec suficiente para implementação sem ambiguidade.
 
 ---
 
-## Sprint 4 — Evolution + Grupos (1 semana)
+## Fase 1 — Auth, Tenancy e Plataforma de API
 
-> **Objetivo:** Evolution API integrada, webhook de grupos capturando leads, disparo em grupo com throttle.
-> **Dependência:** Sprint 1-2 (leads, tags).
+> Objetivo: tornar a aplicação navegável e segura, com autenticação, tenant ativo e uma API type-safe.
 
-### S4.1 — Evolution API Integration (M4)
+### F1.1 — Supabase Auth
 
-- [ ] **S4.1.1** Client wrapper para Evolution API @started: — @done: —
-  - `packages/shared/evolution-client.ts`
-  - Métodos: `sendText()`, `sendMedia()`, `getGroups()`, `getGroupParticipants()`, `getInstanceStatus()`
-  - Retry com backoff
-  - **Aceite:** Client testável, métodos funcionam contra Evolution real
+- [x] **F1.1.1** Implementar clients Supabase SSR/browser em `apps/web/lib/supabase` @started: 2026-04-30 @done: 2026-04-30
+  - Helpers para server components, route handlers e client components.
+  - Refresh de sessão seguro.
+  - **Aceite:** sessão disponível em SSR e client sem duplicação de setup.
 
-- [ ] **S4.1.2** UI de gerenciamento de instâncias Evolution @started: — @done: —
-  - Status da instância (connected/disconnected/qr-needed)
-  - QR code display para conexão
-  - Auto-refresh de status
-  - **Aceite:** Status reflete realidade, QR conecta o número
+- [x] **F1.1.2** Implementar middleware de auth para `/app/*` @started: 2026-04-30 @done: 2026-04-30
+  - Redirecionar usuário não autenticado.
+  - Preservar request id e headers existentes.
+  - **Aceite:** rotas privadas não são acessíveis sem sessão válida.
 
-- [ ] **S4.1.3** Webhook Evolution → Hub @started: — @done: —
-  - Conforme PRD seção 4.3
-  - `POST /api/webhooks/evolution` com auth HMAC
-  - Processar: `group.participant.add`, `group.participant.remove`, `connection.update`
-  - Idempotência por event_id
-  - **Aceite:** Novo participante em grupo → lead criado com tag do grupo
+- [x] **F1.1.3** Construir fluxo de login por magic link @started: 2026-04-30 @done: 2026-04-30
+  - Página em `apps/web/app/(auth)`.
+  - Feedback de loading, sucesso e erro.
+  - **Aceite:** usuário recebe link e conclui login com callback funcional.
 
-- [ ] **S4.1.4** UI de gerenciamento de grupos @started: — @done: —
-  - Listagem de grupos do número conectado
-  - Toggle de monitoramento por grupo
-  - Configurar auto-tag por grupo
-  - **Aceite:** Grupos listados, monitoramento funciona, auto-tag aplica
+- [ ] **F1.1.4** Implementar TOTP 2FA para `owner` e `admin` @started: — @done: —
+  - Setup, challenge e enforcement pós-login.
+  - Recovery codes.
+  - **Aceite:** role administrativa sem 2FA não acessa áreas protegidas.
 
-- [ ] **S4.1.5** Worker de disparo em grupo @started: — @done: —
-  - BullMQ worker: `group-send`
-  - Throttle configurável + jitter 0–15s entre mensagens
-  - Suporte a texto + mídia (imagem, PDF via Supabase Storage)
-  - Variáveis `{{nome}}` substituídas por lead data
-  - **Aceite:** Mensagem enviada para grupo(s), throttle respeito, mídia funciona
+### F1.2 — Multi-tenancy e RBAC
 
-- [ ] **S4.1.6** UI de criação de campanha em grupo @started: — @done: —
-  - Seleção multi-grupo
-  - MessageComposer com preview WhatsApp-like
-  - Variáveis autocomplete
-  - Upload de mídia
-  - Agendamento
-  - **Aceite:** Campanha em grupo criada e enviada corretamente
+- [x] **F1.2.1** Implementar cookie `__tenant` assinado @started: 2026-04-30 @done: 2026-04-30
+  - Resolução do tenant ativo via membership.
+  - Assinatura, expiração e rotação.
+  - **Aceite:** tenant ativo persiste com integridade validada.
 
-- [ ] **S4.1.7** Monitor de saúde do número @started: — @done: —
-  - Polling periódico do status da instância
-  - Se desconectado: pausar campanhas ativas + alertar (Discord webhook + email)
-  - Dashboard com histórico de conexão
-  - **Aceite:** Desconexão detectada em < 2min, campanhas pausadas, alerta enviado
+- [x] **F1.2.2** Construir tenant switcher @started: 2026-04-30 @done: 2026-04-30
+  - Listar apenas tenants do usuário.
+  - Atualizar contexto da UI e requests subsequentes.
+  - **Aceite:** trocar tenant altera corretamente leitura e mutações.
 
-- [ ] **S4.1.8** Aquecimento de número @started: — @done: —
-  - Perfil de envio gradual (dia 1: 10 msgs, dia 2: 20, etc)
-  - Configurável por instância
-  - Limiter integrado ao BullMQ
-  - **Aceite:** Número novo respeita perfil de aquecimento
+- [x] **F1.2.3** Criar camada de autorização por role @started: 2026-04-30 @done: 2026-04-30
+  - Helpers server-side e middleware de procedure.
+  - Regras para `owner`, `admin`, `operator`, `viewer`.
+  - **Aceite:** ações bloqueadas por role retornam erro consistente e auditável.
 
----
+- [ ] **F1.2.4** Implementar fluxo de convites e memberships @started: — @done: —
+  - Emissão de convite, aceitação e expiração.
+  - JWT curto e trilha em audit log.
+  - **Aceite:** novo usuário entra no tenant por convite válido.
 
-## Sprint 5 — Landing Pages (1 semana)
+### F1.3 — tRPC / API layer
 
-> **Objetivo:** Builder de LPs com blocos premium, publicação, tracking.
-> **Dependência:** Sprint 1-2 (leads).
+- [x] **F1.3.1** Inicializar tRPC server/client @started: 2026-04-30 @done: 2026-04-30
+  - Context com sessão, tenant ativo, request id e logger.
+  - Base para public, protected e role-protected procedures.
+  - **Aceite:** primeira procedure executa com tipos inferidos ponta a ponta.
 
-### S5.1 — Landing Page Builder (M6)
+- [x] **F1.3.2** Criar camada shared de erros de domínio @started: 2026-04-30 @done: 2026-04-30
+  - Erros typed, serializáveis e com semântica consistente.
+  - Mapeamento para UI e logs.
+  - **Aceite:** UI recebe erros previsíveis por código, não por texto solto.
 
-- [ ] **S5.1.1** Schema JSON de landing pages @started: — @done: —
-  - Types em `packages/shared`: `LPSchema`, `Block`, `FormField`, `Theme`
-  - Blocos: `hero`, `form`, `testimonials`, `faq`, `cta`, `timer`, `features`, `social-proof`
-  - Cada bloco tem props tipadas + variants
-  - **Aceite:** Schema permite descrever qualquer LP do escopo
-
-- [ ] **S5.1.2** Componentes de renderização dos blocos @started: — @done: —
-  - React components para cada tipo de bloco
-  - Props-driven, sem estado interno
-  - Responsive (mobile-first)
-  - Acessíveis (ARIA, contraste, keyboard nav)
-  - Animações com Framer Motion (scroll-triggered)
-  - **Aceite:** Cada bloco renderiza corretamente, Lighthouse A11y = 100
-
-- [ ] **S5.1.3** Landing Builder UI @started: — @done: —
-  - Sidebar com blocos disponíveis (drag-and-drop para canvas)
-  - Canvas com preview WYSIWYG
-  - Config panel para bloco selecionado (props editor)
-  - Reordenação de blocos (drag-and-drop)
-  - Undo/redo
-  - Preview mobile/desktop toggle
-  - **Aceite:** Builder funcional, blocos adicionados/removidos/reordenados, config atualiza preview
-
-- [ ] **S5.1.4** Publicação de LP @started: — @done: —
-  - Rota: `/lp/[tenant_slug]/[page_slug]` via Next.js ISR
-  - Publish/unpublish toggle
-  - Custom redirect URL pós-submit
-  - **Aceite:** LP publicada acessível via URL, ISR funciona
-
-- [ ] **S5.1.5** Formulário de captura na LP @started: — @done: —
-  - Campos configuráveis (nome, telefone, email, custom)
-  - Normalização server-side (telefone E.164)
-  - Honeypot + reCAPTCHA v3
-  - Submission → cria lead + aplica tags configuradas
-  - **Aceite:** Submit cria lead, spam bloqueado, normalização correta
-
-- [ ] **S5.1.6** Tracking completo @started: — @done: —
-  - UTM params capturados e salvos em `landing_submissions`
-  - `gclid`, `fbclid`, `referrer`, UA, IP
-  - Meta Pixel injection (configurável)
-  - GA4 events (configurável)
-  - Webhook genérico pós-submit (configurável)
-  - **Aceite:** Todos os dados de tracking salvos, pixels disparados
-
-- [ ] **S5.1.7** Analytics de LP @started: — @done: —
-  - Views (server-side count, não client JS)
-  - Submissions
-  - Conversion rate
-  - UTM breakdown
-  - Gráfico de conversão ao longo do tempo
-  - **Aceite:** Dashboard de LP com métricas precisas
+- [x] **F1.3.3** Definir convenções de routers por domínio @started: 2026-04-30 @done: 2026-04-30
+  - `auth`, `me`, `leads`, `tags`, `segments`, `campaigns`, `integrations`, `audit`.
+  - **Aceite:** estrutura padronizada e escalável.
 
 ---
 
-## Sprint 6 — Integrações (1 semana)
+## Fase 2 — Shell da Aplicação e UX Base
 
-> **Objetivo:** Calendly, Gather v2, n8n bidirectional.
-> **Dependência:** Sprint 1-2 (leads, disparos básicos).
+> Objetivo: criar a casca de produto que vai sustentar todos os módulos.
 
-### S6.1 — Calendly (M7)
+### F2.1 — Navegação e layout
 
-- [ ] **S6.1.1** OAuth v2 com Calendly @started: — @done: —
-  - Flow OAuth completo
-  - Token storage encriptado (Supabase Vault)
-  - Token refresh automático
-  - **Aceite:** Conexão funciona, tokens renovam
+- [x] **F2.1.1** Implementar AppShell em `apps/web/app/(app)` @started: 2026-04-30 @done: 2026-04-30
+  - Sidebar, topbar, breadcrumb, área de conteúdo e ações contextuais.
+  - Suporte mobile e desktop.
+  - **Aceite:** todas as telas privadas reutilizam o shell.
 
-- [ ] **S6.1.2** Sync de event types @started: — @done: —
-  - Fetch event types do usuário Calendly
-  - Salvar em tabela de referência
-  - **Aceite:** Event types sincronizados
+- [x] **F2.1.2** Criar sistema de navegação por feature @started: 2026-04-30 @done: 2026-04-30
+  - Dashboard, Leads, Tags, Segmentos, Campanhas, Landing Pages, Integrações, Configurações.
+  - Controle de visibilidade por role.
+  - **Aceite:** navegação reflete permissões do usuário.
 
-- [ ] **S6.1.3** Webhook Calendly → Hub @started: — @done: —
-  - Processar: `invitee.created`, `invitee.canceled`
-  - `invitee.created`: cria/atualiza lead, registra evento `calendly.scheduled`
-  - Idempotência por event URI
-  - **Aceite:** Agendamento no Calendly → lead criado/atualizado no Hub
+### F2.2 — Componentes complexos
 
-- [ ] **S6.1.4** Automação pós-agendamento @started: — @done: —
-  - Enviar template WABA `confirmacao_agendamento` para o lead
-  - Postar mensagem no grupo "Agenda" via Evolution
-  - Template da mensagem configurável por tenant
-  - **Aceite:** Lead recebe confirmação WhatsApp, grupo recebe notificação
+- [ ] **F2.2.1** Implementar `CommandPalette` @started: — @done: —
+  - Busca global de ações, entidades e páginas.
+  - Atalho `Ctrl/Cmd + K`.
+  - **Aceite:** abre globalmente e executa navegação/ações rápidas.
 
-- [ ] **S6.1.5** Lembretes D-1 e T-60min @started: — @done: —
-  - BullMQ delayed jobs para cada lembrete
-  - Template WABA para lembrete
-  - Cancelamento automático se evento cancelado
-  - **Aceite:** Lembretes enviados nos horários corretos, cancelamento funciona
+- [ ] **F2.2.2** Implementar `DataTable` @started: — @done: —
+  - Virtualização, sort, filtros inline, seleção em lote, coluna fixa opcional.
+  - A11y completa.
+  - **Aceite:** suporta listas grandes sem degradar UX.
 
-### S6.2 — Gather v2 (M8)
+- [ ] **F2.2.3** Implementar biblioteca de estados de tela @started: — @done: —
+  - Empty state, loading state, skeleton, erro recuperável, erro fatal.
+  - **Aceite:** nenhum fluxo importante fica sem estado de carregamento e vazio.
 
-- [ ] **S6.2.1** Webhook Coda Comunidade → Hub @started: — @done: —
-  - `POST /api/webhooks/coda` para evento "novo membro"
-  - Auth por HMAC
-  - Cria/atualiza lead
-  - **Aceite:** Novo membro → lead criado
-
-- [ ] **S6.2.2** Convite Gather v2 @started: — @done: —
-  - Chamada à API Gather v2 para criar convite
-  - Envio do link por email (Resend) + WABA
-  - **Aceite:** Novo membro recebe convite por email e WhatsApp
-
-### S6.3 — n8n Bidirecional (M9)
-
-- [ ] **S6.3.1** Webhook out (Hub → n8n) @started: — @done: —
-  - Configuração por tenant: URL de destino + eventos assinados
-  - Eventos disponíveis: `lead.created`, `lead.updated`, `lead.deleted`, `campaign.completed`, `lp.submitted`
-  - Signature header (HMAC-SHA256) em cada request
-  - Retry com backoff (3 tentativas)
-  - **Aceite:** Eventos chegam no n8n com signature válida
-
-- [ ] **S6.3.2** Endpoint de ingest (n8n → Hub) @started: — @done: —
-  - `POST /api/v1/ingest/lead` autenticado por API key
-  - API key por tenant, rotação automática a cada 90 dias
-  - Zod validation no payload
-  - Normalização + dedupe
-  - **Aceite:** n8n consegue empurrar leads, dedupe funciona, key rotaciona
-
-- [ ] **S6.3.3** UI de gerenciamento de integrações @started: — @done: —
-  - Listagem de integrações ativas/inativas
-  - Config de webhook out (URL + eventos)
-  - Geração/rotação de API keys
-  - Log de últimas entregas (sucesso/erro)
-  - **Aceite:** Integrações gerenciáveis via UI
+- [ ] **F2.2.4** Implementar sistema de feedback global @started: — @done: —
+  - Toasts, banners, confirm dialogs e feedback otimista.
+  - **Aceite:** mutações críticas comunicam resultado sem ambiguidade.
 
 ---
 
-## Sprint 7 — Hardening Pré-produção (3 dias)
+## Fase 3 — Leads, Tags e Segmentação
 
-> **Objetivo:** Segurança validada, performance testada, observabilidade completa, runbooks prontos.
-> **Dependência:** Todos os sprints anteriores.
+> Objetivo: entregar o núcleo do produto.
 
-### S7.1 — Segurança
+### F3.1 — CRUD de leads
 
-- [ ] **S7.1.1** Pen test básico com OWASP ZAP @started: — @done: —
-  - Scan automatizado em todas as rotas
-  - Corrigir findings HIGH e CRITICAL
-  - Documentar findings MEDIUM com plano de resolução
-  - **Aceite:** Zero HIGH/CRITICAL em OWASP ZAP
+- [ ] **F3.1.1** Implementar router `leads.list` @started: — @done: —
+  - Paginação, filtros, ordenação e busca textual.
+  - Enforcement de tenant e soft delete.
+  - **Aceite:** listagem serve DataTable de produção.
 
-- [ ] **S7.1.2** Revisão de RLS com testes de penetração @started: — @done: —
-  - Testes manuais tentando acessar dados de outro tenant
-  - Via API, via SQL direto, via Supabase client
-  - **Aceite:** Impossível acessar dados de outro tenant por qualquer vetor
+- [ ] **F3.1.2** Implementar `leads.getById` e timeline @started: — @done: —
+  - Leitura do lead, tags, eventos e consentimento.
+  - **Aceite:** página de detalhe renderiza dados completos e isolados por tenant.
 
-- [ ] **S7.1.3** Audit de dependências @started: — @done: —
-  - `pnpm audit` limpo
-  - Snyk scan
-  - Renovate rodando
-  - **Aceite:** Zero vulnerabilidades HIGH/CRITICAL
+- [ ] **F3.1.3** Implementar `leads.create` com normalização de telefone @started: — @done: —
+  - Zod input, dedupe por email/phone e base legal.
+  - Registro em `lead_events` e `audit_log`.
+  - **Aceite:** lead nasce consistente, deduplicado e auditado.
 
-- [ ] **S7.1.4** Revisão de secrets @started: — @done: —
-  - Scan do repositório por secrets vazados (git-secrets, trufflehog)
-  - Validar que `.env` está no `.gitignore`
-  - Validar que nenhum secret está em docker-compose ou código
-  - **Aceite:** Zero secrets expostos
+- [ ] **F3.1.4** Implementar `leads.update` @started: — @done: —
+  - Atualização parcial tipada.
+  - Audit log de diff.
+  - **Aceite:** alterações sensíveis são auditáveis.
 
-### S7.2 — Performance
+- [ ] **F3.1.5** Implementar `leads.delete` via soft delete @started: — @done: —
+  - Bloqueios e warnings adequados.
+  - **Aceite:** lead some da UI mas permanece consistente para trilha histórica.
 
-- [ ] **S7.2.1** Teste de carga com k6 @started: — @done: —
-  - Cenário: 10k campaign deliveries em 1h
-  - Cenário: 100 concurrent users na UI
-  - Cenário: 50 webhooks/segundo
-  - Medir p50, p95, p99 latência
-  - **Aceite:** p95 < 300ms para UI, 10k deliveries processadas sem erro
+### F3.2 — UI de leads
 
-- [ ] **S7.2.2** Lighthouse audit @started: — @done: —
-  - Performance ≥ 95
-  - Accessibility = 100
-  - Best Practices ≥ 95
-  - SEO ≥ 90 (para LPs)
-  - **Aceite:** Scores atingidos em todas as páginas principais
+- [ ] **F3.2.1** Construir página de listagem de leads @started: — @done: —
+  - DataTable, filtros, busca, ações em lote.
+  - **Aceite:** operação diária de leads acontece sem sair da tela.
 
-- [ ] **S7.2.3** Otimização de queries @started: — @done: —
-  - `EXPLAIN ANALYZE` nas queries críticas (listagem leads, build audience, deliveries report)
-  - Indexes adicionais se necessário
-  - **Aceite:** Nenhuma query principal > 100ms
+- [ ] **F3.2.2** Construir página de detalhe do lead @started: — @done: —
+  - Timeline, tags, campos customizados, eventos e consentimento.
+  - **Aceite:** operador entende o histórico completo do lead.
 
-### S7.3 — Observabilidade
+- [ ] **F3.2.3** Implementar create/edit em sheet lateral @started: — @done: —
+  - Reuso de schema e feedback inline.
+  - **Aceite:** lead pode ser criado/editado sem navegação completa.
 
-- [ ] **S7.3.1** OpenTelemetry → Grafana Cloud @started: — @done: —
-  - Traces em requests HTTP, jobs BullMQ, chamadas externas
-  - Métricas: request duration, queue depth, delivery rate
-  - **Aceite:** Traces visíveis no Grafana, métricas em dashboard
+### F3.3 — Tags e segmentos
 
-- [ ] **S7.3.2** Status page com BetterStack @started: — @done: —
-  - Monitors: web app, API health, Evolution instance, Redis
-  - Status page pública em `status.hub.codacomunidade.com`
-  - **Aceite:** Status page ativa, alertas configurados
+- [ ] **F3.3.1** Implementar CRUD de tags @started: — @done: —
+  - Tags manuais e de sistema.
+  - **Aceite:** tags podem ser criadas, listadas, editadas e atribuídas.
 
-- [ ] **S7.3.3** Alertas configurados @started: — @done: —
-  - Alerta: error rate > 1%
-  - Alerta: p95 latência > 500ms
-  - Alerta: Evolution disconnected
-  - Alerta: queue backlog > 1000 jobs
-  - Alerta: disk usage > 80%
-  - Canal: Discord webhook + email
-  - **Aceite:** Alertas disparam corretamente
+- [ ] **F3.3.2** Implementar atribuição de tags em lote @started: — @done: —
+  - Ações em lote na tabela de leads.
+  - **Aceite:** operador consegue segmentar em massa.
 
-### S7.4 — Operacional
+- [ ] **F3.3.3** Implementar `AudienceBuilder` @started: — @done: —
+  - Include tags, exclude tags, filtros por origem, base legal, datas e campos customizados.
+  - Preview de count em tempo real.
+  - **Aceite:** query salva e reproduz resultado consistente.
 
-- [ ] **S7.4.1** Runbooks @started: — @done: —
-  - Runbook: "Número WhatsApp desconectou"
-  - Runbook: "Evolution API travou"
-  - Runbook: "Queue backlog crescendo"
-  - Runbook: "Supabase fora do ar"
-  - Runbook: "Deploy rollback"
-  - **Aceite:** Runbooks escritos, testados mentalmente
+- [ ] **F3.3.4** Persistir segmentos salvos @started: — @done: —
+  - CRUD de segmentos reutilizáveis.
+  - **Aceite:** campanha reutiliza segmento salvo sem duplicar lógica.
 
-- [ ] **S7.4.2** Backups validados @started: — @done: —
-  - Supabase PITR ativo (7 dias)
-  - Dump diário para Cloudflare R2
-  - Teste de restore de backup
-  - **Aceite:** Backup restaurado com sucesso, dados íntegros
+### F3.4 — Import, export e merge
 
-- [ ] **S7.4.3** Deploy pipeline @started: — @done: —
-  - GitHub Actions: build → test → deploy staging → smoke test → deploy prod
-  - Rollback automático se smoke test falhar
-  - **Aceite:** Deploy e rollback funcionam end-to-end
+- [ ] **F3.4.1** Implementar import CSV com preview @started: — @done: —
+  - Upload, parsing, mapeamento de colunas e validação pré-import.
+  - **Aceite:** usuário vê erros antes de gravar no banco.
+
+- [ ] **F3.4.2** Implementar pipeline de import em background @started: — @done: —
+  - Job assíncrono, relatório de sucesso/erro e idempotência.
+  - **Aceite:** imports grandes não bloqueiam request path.
+
+- [ ] **F3.4.3** Implementar export CSV/JSON com regras LGPD @started: — @done: —
+  - Export respeita consent e perfil autorizador.
+  - **Aceite:** export gera arquivo auditado e seguro.
+
+- [ ] **F3.4.4** Implementar merge manual de duplicatas @started: — @done: —
+  - Escolha de registro principal, reconciliação de campos e eventos.
+  - **Aceite:** duplicatas podem ser consolidadas sem perda de histórico.
 
 ---
 
-## Contadores de Progresso
+## Fase 4 — Campanhas WABA
 
-> **Atualizar estes contadores toda vez que uma task mudar de status.**
+> Objetivo: viabilizar o canal oficial.
 
-| Sprint | Total | Done | In Progress | Blocked | % |
-|--------|-------|------|-------------|---------|---|
-| S0 — Fundação | 26 | 0 | 0 | 0 | 0% |
-| S1-2 — Core | 30 | 0 | 0 | 0 | 0% |
-| S3 — WABA | 8 | 0 | 0 | 0 | 0% |
-| S4 — Evolution | 8 | 0 | 0 | 0 | 0% |
-| S5 — Landing Pages | 7 | 0 | 0 | 0 | 0% |
-| S6 — Integrações | 8 | 0 | 0 | 0 | 0% |
-| S7 — Hardening | 12 | 0 | 0 | 0 | 0% |
-| **TOTAL** | **99** | **0** | **0** | **0** | **0%** |
+### F4.1 — Integração Meta WABA
+
+- [ ] **F4.1.1** Criar client tipado da Meta em `packages/shared/src/clients` @started: — @done: —
+  - Auth, retry, timeouts, parsing e erros.
+  - **Aceite:** client encapsula API externa sem `fetch` solto.
+
+- [ ] **F4.1.2** Sincronizar templates aprovados @started: — @done: —
+  - Job manual e agendado.
+  - Persistência em `waba_templates`.
+  - **Aceite:** catálogo local espelha templates válidos.
+
+- [ ] **F4.1.3** Implementar webhook Meta com HMAC e idempotência @started: — @done: —
+  - Status updates, delivery, read, reply.
+  - **Aceite:** eventos atualizam `campaign_deliveries` sem duplicação.
+
+### F4.2 — Produto de campanha WABA
+
+- [ ] **F4.2.1** Implementar `MessageComposer` para templates @started: — @done: —
+  - Variáveis, preview e validação contra schema do template.
+  - **Aceite:** não é possível montar envio inválido.
+
+- [ ] **F4.2.2** Implementar CRUD de campanha WABA @started: — @done: —
+  - Draft, scheduled, running, completed, failed, canceled.
+  - **Aceite:** operador cria e agenda campanha sem SQL manual.
+
+- [ ] **F4.2.3** Implementar build de audiência deduplicada @started: — @done: —
+  - Regra de `1 lead = 1 delivery por campanha`.
+  - **Aceite:** constraint e código protegem duplicidade.
+
+- [ ] **F4.2.4** Implementar processor `waba.send` @started: — @done: —
+  - Retry exponencial, throttle, observabilidade e audit log.
+  - **Aceite:** campanha roda de ponta a ponta por fila.
+
+- [ ] **F4.2.5** Construir dashboard de campanha WABA @started: — @done: —
+  - Sent, delivered, read, replied, failed em tempo real.
+  - **Aceite:** operador enxerga evolução sem refresh manual.
+
+---
+
+## Fase 5 — Grupos / Evolution API
+
+> Objetivo: capturar e disparar pelo canal não-oficial com disciplina operacional.
+
+### F5.1 — Integração Evolution
+
+- [ ] **F5.1.1** Criar client tipado da Evolution API @started: — @done: —
+  - Sessão, grupos, envio e status.
+  - **Aceite:** chamadas externas ficam centralizadas e testáveis.
+
+- [ ] **F5.1.2** Implementar webhook Evolution com HMAC e idempotência @started: — @done: —
+  - Eventos de grupo, conexão e mensagem.
+  - **Aceite:** novos participantes geram jobs de ingestão.
+
+- [ ] **F5.1.3** Implementar sync de grupos monitorados @started: — @done: —
+  - Catálogo de grupos por tenant.
+  - **Aceite:** UI lista grupos reais da instância.
+
+### F5.2 — Produto de campanhas em grupo
+
+- [ ] **F5.2.1** Implementar CRUD de grupos monitorados @started: — @done: —
+  - Auto-tag opcional.
+  - **Aceite:** grupo pode ser configurado como fonte de ingestão.
+
+- [ ] **F5.2.2** Implementar campanha de grupo com throttle + jitter @started: — @done: —
+  - Rate control por tenant e saúde da sessão.
+  - **Aceite:** campanha pausa se conexão cair.
+
+- [ ] **F5.2.3** Implementar processor `group.send` @started: — @done: —
+  - Retry, pause/resume e métricas.
+  - **Aceite:** envios para grupo não ficam no request path.
+
+- [ ] **F5.2.4** Implementar ingestão de leads vindos de grupo @started: — @done: —
+  - Normalização, dedupe, tag e evento `group.joined`.
+  - **Aceite:** entrada em grupo gera lead ou atualiza lead existente.
+
+---
+
+## Fase 6 — Landing Pages
+
+> Objetivo: capturar leads com páginas próprias premium e tracking completo.
+
+### F6.1 — Builder e renderização
+
+- [ ] **F6.1.1** Definir schema curado de blocos de LP @started: — @done: —
+  - Hero, form, testimonials, faq, cta, timer.
+  - **Aceite:** schema é versionado e validável por Zod.
+
+- [ ] **F6.1.2** Implementar `LandingBuilder` @started: — @done: —
+  - Biblioteca de blocos, edição inline e preview.
+  - **Aceite:** operador monta landing sem tocar código.
+
+- [ ] **F6.1.3** Implementar renderização pública ISR em `/lp/...` @started: — @done: —
+  - Multi-tenant, SEO e performance.
+  - **Aceite:** páginas publicadas renderizam fora da área autenticada.
+
+### F6.2 — Captação e tracking
+
+- [ ] **F6.2.1** Implementar formulário server-side com proteção anti-spam @started: — @done: —
+  - Honeypot, reCAPTCHA v3 e validação Zod.
+  - **Aceite:** spam básico é bloqueado sem degradar UX.
+
+- [ ] **F6.2.2** Persistir submissões com UTM, IP, UA e referrer @started: — @done: —
+  - Linkar lead existente ou criar novo.
+  - **Aceite:** cada submissão deixa trilha completa para marketing.
+
+- [ ] **F6.2.3** Integrar Pixel/GA4/webhook pós-submit @started: — @done: —
+  - Configuração por página.
+  - **Aceite:** eventos de conversão disparam conforme configuração.
+
+---
+
+## Fase 7 — Integrações de Agenda, Comunidade e n8n
+
+> Objetivo: conectar o Hub ao ecossistema operacional da comunidade.
+
+### F7.1 — Calendly
+
+- [ ] **F7.1.1** Criar client tipado do Calendly @started: — @done: —
+  - OAuth v2, fetch de event types e webhooks.
+  - **Aceite:** integração funciona sem chamadas ad hoc.
+
+- [ ] **F7.1.2** Implementar instalação OAuth por tenant @started: — @done: —
+  - Armazenar credencial encriptada.
+  - **Aceite:** tenant conecta e desconecta Calendly com segurança.
+
+- [ ] **F7.1.3** Implementar webhook `calendly.scheduled` @started: — @done: —
+  - Criar/atualizar lead, registrar evento, disparar jobs derivados.
+  - **Aceite:** agendamento entra no Hub uma única vez.
+
+- [ ] **F7.1.4** Agendar lembretes D-1 e T-60min @started: — @done: —
+  - Fila, retry e métricas.
+  - **Aceite:** lembretes são disparados pelo canal configurado.
+
+### F7.2 — Gather v2 e Coda
+
+- [ ] **F7.2.1** Criar client tipado do Gather v2 @started: — @done: —
+  - Convites e estados.
+  - **Aceite:** API encapsulada e testada.
+
+- [ ] **F7.2.2** Implementar webhook de novo membro da comunidade @started: — @done: —
+  - Validar assinatura, idempotência e tenant mapping.
+  - **Aceite:** novo membro gera pipeline de onboarding.
+
+- [ ] **F7.2.3** Implementar fluxo de convite Gather + e-mail + WABA @started: — @done: —
+  - Encadeamento via fila.
+  - **Aceite:** onboarding roda automaticamente a partir do evento recebido.
+
+### F7.3 — n8n bidirecional
+
+- [ ] **F7.3.1** Implementar API key por tenant com rotação automática @started: — @done: —
+  - Janela padrão de 90 dias.
+  - **Aceite:** chaves podem ser emitidas, rotacionadas e revogadas.
+
+- [ ] **F7.3.2** Implementar endpoint `POST /api/v1/ingest/lead` @started: — @done: —
+  - Auth por API key, validação Zod e idempotência.
+  - **Aceite:** n8n consegue empurrar leads legados com segurança.
+
+- [ ] **F7.3.3** Implementar webhook out configurável do Hub para n8n @started: — @done: —
+  - Assinatura, retry e DLQ.
+  - **Aceite:** eventos do Hub são entregues com confiabilidade.
+
+---
+
+## Fase 8 — Workers, Filas e Processamento Assíncrono
+
+> Objetivo: mover todo I/O externo e trabalho pesado para jobs resilientes.
+
+- [ ] **F8.1** Implementar infra BullMQ base em `apps/workers` @started: — @done: —
+  - Boot do NestJS, factories, workers registry, health e shutdown.
+  - **Aceite:** workers sobem com filas registradas e sem placeholders.
+
+- [ ] **F8.2** Implementar processors planejados em `apps/workers/src/processors` @started: — @done: —
+  - `lead.ingest`, `waba.send`, `group.send`, `waba.sync-templates`, `webhook.out`, `calendly.sync`.
+  - **Aceite:** cada processor possui testes de sucesso, retry e erro irrecuperável.
+
+- [ ] **F8.3** Implementar políticas de retry, backoff e DLQ @started: — @done: —
+  - Por tipo de job.
+  - **Aceite:** jobs falhos são rastreáveis e não entram em loop infinito.
+
+- [ ] **F8.4** Implementar throttling configurável por tenant @started: — @done: —
+  - WABA e grupos.
+  - **Aceite:** throughput respeita config operacional e saúde do canal.
+
+- [ ] **F8.5** Implementar telemetria dos workers @started: — @done: —
+  - Tempo de execução, taxa de falha, fila acumulada, retries.
+  - **Aceite:** operações conseguem diagnosticar gargalos por fila.
+
+---
+
+## Fase 9 — Observabilidade, Auditoria e LGPD
+
+> Objetivo: tornar o sistema operável, auditável e em conformidade.
+
+### F9.1 — Observabilidade
+
+- [ ] **F9.1.1** Integrar Sentry em web e workers @started: — @done: —
+  - Source maps, user context, tenant context e filtros de ruído.
+  - **Aceite:** erro relevante aparece com contexto suficiente para ação.
+
+- [ ] **F9.1.2** Integrar OpenTelemetry @started: — @done: —
+  - Tracing request → API → DB → queue → worker.
+  - **Aceite:** jornada ponta a ponta é rastreável.
+
+- [ ] **F9.1.3** Integrar BetterStack / status page @started: — @done: —
+  - Monitores externos, uptime e incidentes.
+  - **Aceite:** serviço expõe estado operacional fora do app.
+
+### F9.2 — Auditoria e compliance
+
+- [ ] **F9.2.1** Centralizar escrita em `audit_log` @started: — @done: —
+  - Helpers por domínio e testes.
+  - **Aceite:** mutação sensível não depende de chamada manual solta.
+
+- [ ] **F9.2.2** Construir tela de auditoria interna @started: — @done: —
+  - Filtro por ator, recurso, ação e período.
+  - **Aceite:** operador autorizado consegue investigar mudanças.
+
+- [ ] **F9.2.3** Implementar endpoint LGPD de portabilidade @started: — @done: —
+  - Export do titular com trilha auditada.
+  - **Aceite:** dado exportado é completo e seguro.
+
+- [ ] **F9.2.4** Implementar endpoint LGPD de exclusão @started: — @done: —
+  - Fluxo seguro, auditado e reversível apenas quando exigido por política.
+  - **Aceite:** exclusão segue regra legal e preserva trilha mínima necessária.
+
+---
+
+## Fase 10 — QA, Segurança e Performance
+
+> Objetivo: sair de “funciona” para “pode operar em produção”.
+
+### F10.1 — Testes automatizados
+
+- [ ] **F10.1.1** Criar estratégia de testes por camada @started: — @done: —
+  - Unit, integration, contract, e2e e visual.
+  - **Aceite:** cada domínio sabe o nível mínimo obrigatório de teste.
+
+- [ ] **F10.1.2** Implementar E2E para fluxos críticos @started: — @done: —
+  - Login, troca de tenant, CRUD lead, campanha, landing submit, webhook ingest.
+  - **Aceite:** fluxo crítico falha em CI ao quebrar comportamento.
+
+- [ ] **F10.1.3** Implementar contract tests para clients externos @started: — @done: —
+  - Meta, Evolution, Calendly, Gather.
+  - **Aceite:** mudança de payload externo é detectada cedo.
+
+### F10.2 — Segurança ofensiva e hardening
+
+- [ ] **F10.2.1** Rodar auditoria OWASP ZAP nas rotas públicas e autenticadas @started: — @done: —
+  - Corrigir findings reais.
+  - **Aceite:** relatório sem falhas críticas/altas abertas.
+
+- [ ] **F10.2.2** Testar brute force, auth bypass, CORS e rate limit @started: — @done: —
+  - Casos positivos e negativos.
+  - **Aceite:** controles de acesso e abusos básicos resistem aos testes.
+
+- [ ] **F10.2.3** Revisar secrets, cookies e webhooks @started: — @done: —
+  - HMAC, timestamp, rotação, storage seguro.
+  - **Aceite:** checklist de segurança passa sem blockers.
+
+### F10.3 — Performance e confiabilidade
+
+- [ ] **F10.3.1** Definir budgets de performance do app @started: — @done: —
+  - Lighthouse, bundle, p95 e tempo de interação.
+  - **Aceite:** budgets entram no CI ou em rotina de validação.
+
+- [ ] **F10.3.2** Executar testes de carga dos fluxos críticos @started: — @done: —
+  - API, fila e disparos.
+  - **Aceite:** gargalos e limites operacionais ficam documentados.
+
+- [ ] **F10.3.3** Executar teste de volume para deliveries @started: — @done: —
+  - Meta alvo do PRD: 10k deliveries em 1h no hardening.
+  - **Aceite:** relatório de throughput, falhas e plano de mitigação.
+
+---
+
+## Fase 11 — Infra, Deploy e Operação
+
+> Objetivo: padronizar deploy, rollback e operação contínua.
+
+### F11.1 — IaC
+
+- [ ] **F11.1.1** Criar módulo Terraform para base cloud @started: — @done: —
+  - Cloudflare, Fly.io, buckets/backups e recursos passíveis de automação.
+  - **Aceite:** infra principal deixa de depender de setup manual difuso.
+
+- [ ] **F11.1.2** Definir estratégia de recursos Supabase no fluxo operacional @started: — @done: —
+  - O que fica documentado, manual ou automatizado.
+  - **Aceite:** existe plano explícito de provisionamento e recuperação.
+
+### F11.2 — CI/CD e operação
+
+- [ ] **F11.2.1** Implementar pipeline de deploy por ambiente @started: — @done: —
+  - Preview, staging e produção, com gates.
+  - **Aceite:** deploy não depende de comando manual invisível.
+
+- [ ] **F11.2.2** Implementar runbooks operacionais @started: — @done: —
+  - Falha de webhook, fila travada, número desconectado, rollback de migration, incidente de auth.
+  - **Aceite:** operação consegue responder a incidente sem tribal knowledge.
+
+- [ ] **F11.2.3** Implementar rotina de backup e restore validada @started: — @done: —
+  - Banco, storage e configurações críticas.
+  - **Aceite:** restore é testado e documentado.
+
+---
+
+## Trilhas Transversais Obrigatórias
+
+### T1 — Design e UX
+
+- [ ] Revisar cada tela contra `DESIGN_SYSTEM.md` antes de fechar a feature.
+- [ ] Garantir foco visível, navegação por teclado e contraste AA.
+- [ ] Garantir loading, empty, success e error state em todo fluxo principal.
+- [ ] Garantir responsividade real em mobile e desktop.
+
+### T2 — Código e arquitetura
+
+- [ ] Extrair lógica de domínio de componentes quando a regra crescer.
+- [ ] Evitar `fetch` direto para integrações; usar clients tipados compartilhados.
+- [ ] Evitar duplicação de validação entre UI, route e worker; centralizar schemas.
+- [ ] Garantir boundaries entre web, workers, db e shared.
+
+### T3 — Testes e QA
+
+- [ ] Toda procedure nova nasce com teste unitário e de integração.
+- [ ] Todo webhook nasce com teste de assinatura, payload válido, payload inválido e idempotência.
+- [ ] Todo worker nasce com teste de sucesso, retry e irrecoverable error.
+- [ ] Toda tela crítica nasce com happy path, empty, loading e erro.
+
+### T4 — Segurança
+
+- [ ] Toda rota pública tem rate limit adequado.
+- [ ] Todo webhook valida HMAC + timestamp + idempotência.
+- [ ] Todo segredo fica fora do código e fora do client bundle.
+- [ ] Toda ação sensível gera `audit_log`.
+
+---
+
+## Ordem Recomendada de Execução
+
+1. Fase 0 inteira.
+2. Fase 1 inteira.
+3. Fase 2.1 + F2.2.1 + F2.2.2.
+4. Fase 3 inteira.
+5. Fases 4 e 8 em paralelo controlado.
+6. Fase 5.
+7. Fase 6.
+8. Fase 7.
+9. Fase 9.
+10. Fases 10 e 11 antes de go-live.
+
+---
+
+## Critérios de Go-Live
+
+- [ ] Auth, tenant isolation e RBAC testados.
+- [ ] CRUD de leads, tags e segmentos em produção.
+- [ ] Pelo menos um canal de disparo operacional ponta a ponta.
+- [ ] Landing pages publicáveis com tracking e anti-spam.
+- [ ] Webhooks críticos autenticados e idempotentes.
+- [ ] Workers, retries, DLQ e observabilidade funcionando.
+- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` limpos em CI.
+- [ ] Sem vulnerabilidades HIGH/CRITICAL abertas.
+- [ ] Runbooks, backup e rollback documentados.
 
 ---
 
 ## Backlog Emergente
 
-> Tasks descobertas durante a execução que não estavam no plano original.
-> Agentes: adicionem aqui qualquer trabalho não planejado que surgir.
-
-| ID | Descrição | Prioridade | Sprint sugerido | Status |
-|----|-----------|-----------|-----------------|--------|
-| — | — | — | — | — |
+- [ ] Validar se o PRD deve manter accent default azul elétrico ou se o design system consolidado em âmbar/lima será a direção final do produto.
+- [ ] Decidir escopo exato de Terraform para Supabase, já que parte do provisionamento pode permanecer fora de IaC no V1.
+- [ ] Definir ferramenta oficial de E2E e visual regression para o monorepo.
+- [ ] Formalizar política de rotação e revogação de API keys por tenant.
 
 ---
 
 ## Changelog
 
-> Todo agente deve registrar mudanças significativas aqui.
-
-| Data | Agente | Mudança |
-|------|--------|---------|
-| 2026-04-17 | hm-init | Criação inicial do TASKS.md com 99 tasks decompostas dos Sprints 0-7 |
+- `2026-04-30` — F2.1.2 concluída com navegação por feature (Dashboard, Leads, Tags, Segmentos, Campanhas, Landing Pages, Integrações, Configurações), visibilidade por role e rotas iniciais de módulo para evolução incremental.
+- `2026-04-30` — F2.1.1 concluída com AppShell em `/app` (sidebar responsiva, topbar, breadcrumb dinâmico, ações contextuais, switch de tenant e sessão), aplicando layout compartilhado para todas as telas privadas.
+- `2026-04-30` — F1.3.3 concluída com convenções de routers tRPC por domínio (auth, me, leads, tags, segments, campaigns, integrations, audit), composição padronizada no `appRouter` e teste garantindo presença dos domínios obrigatórios.
+- `2026-04-30` — F1.3.2 concluída com camada shared de erros de domínio (`DomainError`) em `@hub/shared`, serialização tipada por código, mapeamento consistente para tRPC (`toTrpcError`) e padronização de erros previsíveis para UI/logs em vez de texto solto.
+- `2026-04-30` — F1.3.1 concluída com bootstrap tRPC (router principal, context com sessão/tenant/request_id/logger, procedures public/protected/role-protected, handler HTTP em `/api/trpc`, provider React Query + tRPC no app layout e primeira procedure `system.ping` executada com caller tipado em `/app/trpc`.
+- `2026-04-30` — F1.2.3 concluída com camada RBAC server-side (`hasRequiredRole`, `requireRoleForMembership`, `requireRoleForUser`), adapter de middleware de procedure para rotas type-safe futuras e proteção de área administrativa (`/app/admin`) com erro consistente (`authz_forbidden`) e logging estruturado auditável.
+- `2026-04-30` — F1.2.2 concluída com tenant switcher em `/app`, action server-side para troca segura de tenant e atualização do cookie assinado apenas para memberships válidos do usuário autenticado.
+- `2026-04-30` — F1.2.1 concluída com cookie `__tenant` assinado (HMAC), verificação de integridade no middleware, resolução de tenant ativo por membership no callback de auth e testes unitários do fluxo de assinatura/validação.
+- `2026-04-30` — Fase 1 (slice inicial) entregue com clients Supabase (`browser/server/route/middleware`), proteção de `/app/*` no middleware, fluxo de magic link com callback e primeira área autenticada em `/app`.
+- `2026-04-28` — Fase 0 concluída com cobertura executável do `@hub/db`, suíte automatizada para contracts RLS, docs operacionais e workflow de regressão visual em PR.
+- `2026-04-28` — backlog reconstruído a partir de auditoria do repositório e comparação com `docs/PRD.md`; estados históricos não verificáveis foram removidos do planejamento futuro.

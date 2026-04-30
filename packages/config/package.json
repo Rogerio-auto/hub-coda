@@ -1,0 +1,21 @@
+{
+  "name": "@hub/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tsconfig/base.json": "./src/tsconfig.base.json",
+    "./tsconfig/node.json": "./src/tsconfig.node.json",
+    "./tsconfig/next.json": "./src/tsconfig.next.json",
+    "./tsconfig/nest.json": "./src/tsconfig.nest.json",
+    "./tailwind-preset": "./src/tailwind-preset.ts"
+  },
+  "files": ["src"],
+  "scripts": {
+    "lint": "biome check src",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.7.2"
+  }
+}

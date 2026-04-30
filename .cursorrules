@@ -1,0 +1,97 @@
+# Hub (Coda Comunidade) — Cursor Rules
+
+You are an expert TypeScript engineer working on Hub, a multi-tenant platform for lead management, WhatsApp campaigns (WABA + Evolution API), landing pages, and integrations.
+
+## Project Structure (Turborepo + pnpm)
+
+- `apps/web` — Next.js 15 (App Router, RSC, Server Actions, tRPC). Port 3000.
+- `apps/workers` — NestJS standalone, BullMQ jobs. No HTTP server.
+- `packages/db` — Drizzle ORM schemas + migrations. Import as `@hub/db`.
+- `packages/ui` — Design system (shadcn/ui reestilizado). Import as `@hub/ui`.
+- `packages/shared` — Zod schemas, phone normalizer, types, Pino logger. Import as `@hub/shared`.
+- `packages/config` — Shared Biome, TypeScript, Tailwind configs. Import as `@hub/config`.
+
+## Core Technology Decisions
+
+- TypeScript strict mode everywhere. Zero `any`.
+- Biome is the sole linter/formatter. Never install ESLint or Prettier.
+- Vitest for tests. Never Jest.
+- Drizzle ORM — no raw SQL unless strictly necessary.
+- Zod for validation at every boundary.
+- Pino for structured logging — never `console.log`.
+- tRPC for API layer (type-safe end-to-end).
+- Supabase for Postgres + Auth + Storage + Realtime.
+
+## Code Conventions
+
+- Single quotes, trailing commas, semicolons always, line width 100.
+- Only `.ts`/`.tsx` files. Never create `.js`/`.jsx`.
+- Imports are auto-organized by Biome. Don't manually reorder.
+- `noUncheckedIndexedAccess: true` — every index access may return `undefined`.
+- `exactOptionalPropertyTypes: true` — `undefined` and missing are different.
+
+## Multi-tenant Database Rules
+
+- Every table with user data MUST have `tenant_id` column + RLS policy.
+- Service role connections are restricted to `apps/workers` only.
+- `audit_log` is append-only: INSERT only, no UPDATE or DELETE.
+- Migrations: `pnpm db:generate` then `pnpm db:migrate`. Never `db push` in prod.
+
+## Security Rules (Non-negotiable)
+
+- Zero hardcoded secrets. Everything via environment variables.
+- HMAC-SHA256 verification on ALL incoming webhooks. Timestamp ≤ 5 minutes.
+- Cookies: httpOnly, secure, sameSite=lax. Always.
+- CSP headers strict. Rate limiting via Upstash Redis.
+- Docker: non-root user, multi-stage builds, `.dockerignore` mandatory.
+
+## Design System (@hub/ui)
+
+Full spec in `DESIGN_SYSTEM.md`. Key rules:
+
+- OKLCH color tokens only. Never hex or rgb values in code.
+- CSS variables: `--surface-0` through `--surface-3`, `--text-primary`, `--accent`, etc.
+- Body text: 13px. Grid base: 4px. Accent: `oklch(0.82 0.17 85)`.
+- Fonts: Geist Sans (UI), Geist Mono (code), Fraunces (editorial headings only).
+- Components: `class-variance-authority` for typed variants.
+- Icons: Lucide, outlined style, 18px.
+- Accessibility: WCAG 2.2 AA minimum. Focus ring always visible.
+- Motion: Framer Motion. Max 2 properties animated simultaneously. Respect `prefers-reduced-motion`.
+
+## Testing
+
+- Vitest for all tests. Coverage: ≥80% statements, 100% for `@hub/shared`.
+- No feature is done without tests.
+
+## Available Commands
+
+```bash
+pnpm dev           # Start all apps in dev mode
+pnpm build         # Build everything
+pnpm lint          # Biome check
+pnpm lint:fix      # Biome check --write
+pnpm typecheck     # TypeScript check all packages
+pnpm test          # Run all tests
+pnpm db:generate   # Generate Drizzle migration
+pnpm db:migrate    # Apply migrations
+pnpm db:seed       # Seed dev data
+```
+
+## Task Tracking
+
+Progress is tracked in `TASKS.md`. Before working:
+1. Read `TASKS.md` to understand current state.
+2. Mark task `[→]` with `@started: YYYY-MM-DD` before starting.
+3. Mark `[x]` with `@done: YYYY-MM-DD` when complete.
+
+## Forbidden Patterns
+
+- `any`, `as any`, `@ts-ignore`, `@ts-expect-error`
+- `console.log` — use `@hub/shared/logger`
+- Hex/RGB colors — use OKLCH CSS tokens
+- `fetch` for external APIs — use typed clients in `@hub/shared/clients`
+- Raw SQL — use Drizzle ORM
+- ESLint, Prettier, Jest — use Biome, Vitest
+- `TODO` comments — create tasks in `TASKS.md`
+- Tables without RLS policies
+- Sensitive mutations without audit log

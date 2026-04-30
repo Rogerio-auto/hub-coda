@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      linting:
+        patterns: ["@biomejs/*", "biome", "husky", "lint-staged"]
+      testing:
+        patterns: ["vitest", "@vitest/*", "@testing-library/*"]
+      next:
+        patterns: ["next", "@next/*", "react", "react-dom", "@types/react*"]
+      nest:
+        patterns: ["@nestjs/*"]
+      drizzle:
+        patterns: ["drizzle-orm", "drizzle-kit", "postgres"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly

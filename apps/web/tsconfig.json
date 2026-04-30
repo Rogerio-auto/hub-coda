@@ -1,0 +1,32 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "preserve",
+    "allowJs": true,
+    "noEmit": true,
+    "incremental": true,
+    "ignoreDeprecations": "5.0",
+    "verbatimModuleSyntax": false,
+    "plugins": [{ "name": "next" }],
+    "paths": {
+      "@/*": ["./*"],
+      "@hub/db": ["../../packages/db/src/index.ts"],
+      "@hub/db/*": ["../../packages/db/src/*"],
+      "@hub/ui": ["../../packages/ui/src/index.ts"],
+      "@hub/ui/*": ["../../packages/ui/src/*"],
+      "@hub/shared": ["../../packages/shared/src/index.ts"],
+      "@hub/shared/*": ["../../packages/shared/src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next", "dist"]
+}

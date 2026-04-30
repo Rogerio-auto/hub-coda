@@ -1,0 +1,59 @@
+# Hub (Coda Comunidade) — Windsurf Rules
+
+## Project Overview
+
+Multi-tenant platform: lead management, WhatsApp campaigns (WABA + Evolution API), landing pages, integrations.
+Turborepo monorepo (pnpm). Domain: hub.codacomunidade.com.
+
+## Architecture
+
+- `apps/web` — Next.js 15 (App Router, RSC, Server Actions, tRPC). Port 3000.
+- `apps/workers` — NestJS standalone, BullMQ jobs. No HTTP.
+- `packages/db` — Drizzle ORM schemas + migrations (`@hub/db`).
+- `packages/ui` — Design system, OKLCH tokens, CVA variants (`@hub/ui`).
+- `packages/shared` — Zod schemas, phone normalizer, types, Pino logger (`@hub/shared`).
+- `packages/config` — Shared Biome/TS/Tailwind configs (`@hub/config`).
+
+## Key Docs
+
+- `PRD.md` — Product spec (10 modules, data schemas, contracts).
+- `ARCHITECTURE.md` — Stack decisions, diagrams, security.
+- `DESIGN_SYSTEM.md` — OKLCH tokens, typography, components, motion, accessibility.
+- `TASKS.md` — Source of truth for project progress. Update when working.
+
+## Hard Rules
+
+1. TypeScript strict. Zero `any`. `noUncheckedIndexedAccess: true`.
+2. Biome only (no ESLint, no Prettier). Single quotes, trailing commas, semicolons, 100 chars.
+3. Only `.ts`/`.tsx` files. Never `.js`/`.jsx`.
+4. Drizzle ORM for all DB queries. No raw SQL unless necessary.
+5. Zod validation on every boundary (tRPC inputs, webhooks, workers, forms).
+6. RLS policy on every multi-tenant table. `tenant_id` mandatory.
+7. `audit_log` is append-only. No UPDATE/DELETE.
+8. HMAC-SHA256 on all incoming webhooks. Timestamp ≤ 5min.
+9. Zero hardcoded secrets. Everything via env vars.
+10. Vitest for tests (never Jest). ≥80% coverage, 100% for `@hub/shared`.
+11. Pino logger only. Never `console.log`.
+12. OKLCH color tokens only. Never hex/rgb. See `DESIGN_SYSTEM.md`.
+13. No `TODO` comments. Create tasks in `TASKS.md`.
+
+## Design System
+
+- Tokens: OKLCH dark-first CSS variables (`--surface-*`, `--text-*`, `--accent`).
+- Fonts: Geist Sans (UI 13px), Geist Mono (code), Fraunces (editorial only).
+- Grid: 4px base. Accent: `oklch(0.82 0.17 85)`.
+- Components: shadcn/ui + Radix fully restyled. CVA for variants.
+- Icons: Lucide outlined 18px.
+- Accessibility: WCAG 2.2 AA. Focus ring always visible.
+
+## Commands
+
+```
+pnpm dev / pnpm build / pnpm lint / pnpm typecheck / pnpm test
+pnpm db:generate / pnpm db:migrate / pnpm db:seed
+docker compose up -d  (Postgres + Redis)
+```
+
+## Task Protocol
+
+Before starting work: read `TASKS.md`. Mark `[→]` + `@started`. When done: mark `[x]` + `@done`. Log in Changelog.

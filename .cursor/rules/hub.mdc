@@ -1,0 +1,43 @@
+---
+description: Hub project conventions and rules
+globs: **/*.{ts,tsx}
+---
+
+# Hub — Project Rules
+
+## Imports
+- Use `@hub/db`, `@hub/ui`, `@hub/shared`, `@hub/config` package aliases.
+- Biome auto-organizes imports. Don't reorder manually.
+
+## TypeScript
+- `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`.
+- Zero `any`. Zero `as any`. Zero `@ts-ignore`.
+- Only `.ts`/`.tsx` files. Never `.js`/`.jsx`.
+
+## Database (Drizzle)
+- Every multi-tenant table needs `tenant_id` + RLS policy.
+- Use Drizzle ORM queries. No raw SQL unless necessary.
+- `audit_log` is append-only (INSERT only).
+
+## Validation
+- Zod on every boundary: tRPC inputs, webhooks, workers, forms.
+- Schemas in `@hub/shared/schemas`.
+
+## Styling
+- OKLCH tokens only. Never hex/rgb.
+- CSS variables: `--surface-*`, `--text-*`, `--accent`, `--border-*`.
+- CVA (`class-variance-authority`) for component variants.
+- Lucide icons, outlined, 18px.
+
+## Security
+- HMAC-SHA256 on webhooks. Timestamp ≤ 5min.
+- Zero secrets in code. Env vars only.
+- `httpOnly`, `secure`, `sameSite=lax` cookies.
+
+## Testing
+- Vitest only. ≥80% coverage.
+- No feature is done without tests.
+
+## Logging
+- `@hub/shared/logger` (Pino). Never `console.log`.
+- Include `tenant_id`, `request_id` in context.

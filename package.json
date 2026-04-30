@@ -1,0 +1,51 @@
+{
+  "name": "hub",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Hub — Sistema centralizado de leads, disparos e integrações",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20.11.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "storybook": "pnpm --filter @hub/ui storybook",
+    "storybook:build": "pnpm --filter @hub/ui storybook:build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:watch": "turbo run test:watch",
+    "test:coverage": "turbo run test -- --coverage",
+    "db:generate": "pnpm --filter @hub/db generate",
+    "db:migrate": "pnpm --filter @hub/db migrate",
+    "db:push": "pnpm --filter @hub/db push",
+    "db:seed": "pnpm --filter @hub/db seed",
+    "db:check": "pnpm --filter @hub/db check",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4",
+    "@types/node": "22.10.2",
+    "husky": "9.1.7",
+    "lint-staged": "15.3.0",
+    "turbo": "2.3.3",
+    "typescript": "5.7.2",
+    "vitest": "^2.1.9"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,json}": ["biome check --write --no-errors-on-unmatched"]
+  },
+  "pnpm": {
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "react": "19",
+        "react-dom": "19"
+      }
+    }
+  }
+}

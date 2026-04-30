@@ -1,0 +1,20 @@
+# -----------------------------------------------------------------------------
+# Hub — Compose dev overrides (auto-merged by `docker compose up`)
+# -----------------------------------------------------------------------------
+# Intentionally LIGHT. App containers are launched manually with `pnpm dev`
+# for fastest feedback. This file only carries dev-specific infra tweaks.
+# -----------------------------------------------------------------------------
+
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: change-me-local-only
+    command:
+      - "postgres"
+      - "-c"
+      - "log_statement=none"
+      - "-c"
+      - "log_min_duration_statement=200"
+
+  redis:
+    command: ["redis-server", "--appendonly", "yes"]

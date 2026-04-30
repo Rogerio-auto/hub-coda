@@ -1,0 +1,63 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Turbo
+.turbo/
+
+# Testing / coverage
+coverage/
+.nyc_output/
+*.lcov
+
+# Env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Docker
+.docker/
+
+# Drizzle (generated artifacts that are committed kept; caches ignored)
+packages/db/drizzle/.cache/
+
+# Misc
+.eslintcache
+.biome-cache
+*.pid
+.cache/
+packages/ui/storybook-static/
+
+# Secrets never committed
+*.pem
+*.key
+!public/*.key
+secrets/

@@ -30,6 +30,9 @@
 | **Zod** | Validação | Schema-first validation, TypeScript inference, composable. Usado em toda borda do sistema. |
 | **Resend** | Email transacional | DX excelente, React Email templates, 3k/mês free. |
 | **Cloudflare** | DNS + WAF + CDN + R2 | Free tier generoso, WAF protege contra DDoS, R2 para backups (zero egress cost). |
+| **class-variance-authority** | Component variants | API declarativa para variantes de componente com type-safety. Substitui lógica condicional de classes. |
+| **Storybook + Chromatic** | Component docs + visual review | Catálogo vivo de componentes com testes visuais. Chromatic para review de regressão visual. |
+| **Lucide** | Ícones | Ícones outlined consistentes, tree-shakeable, alinhados com estética Linear/Vercel. |
 
 ---
 
@@ -120,16 +123,15 @@ hub/
 │   │   ├── client.ts           # DB client factory
 │   │   └── drizzle.config.ts
 │   │
-│   ├── ui/                     # Design system (hub/ui)
-│   │   ├── components/         # Componentes reutilizáveis
-│   │   │   ├── primitives/     # Button, Input, Badge, etc
-│   │   │   ├── data-table/     # DataTable com virtualização
-│   │   │   ├── command-palette/
-│   │   │   ├── audience-builder/
-│   │   │   ├── message-composer/
-│   │   │   └── landing-builder/
-│   │   ├── theme/              # Tokens, variáveis, presets
-│   │   └── index.ts
+│   ├── ui/                     # Design system (@hub/ui) — ver DESIGN_SYSTEM.md
+│   │   ├── src/
+│   │   │   ├── tokens/         # color.css, typography.css, layout.css, motion.ts
+│   │   │   ├── primitives/     # Button, Input, Badge, Dialog, Sheet, etc
+│   │   │   ├── composites/     # DataTable, CommandPalette, AudienceBuilder, etc
+│   │   │   ├── utils.ts        # cn(), token helpers
+│   │   │   └── index.ts        # barrel export
+│   │   ├── .storybook/         # Storybook config
+│   │   └── package.json
 │   │
 │   ├── shared/                 # Lógica compartilhada
 │   │   ├── schemas/            # Zod schemas para bordas
@@ -190,6 +192,14 @@ hub/
 | **Zero secrets no código** | Tudo via env var. `.env` no `.gitignore`. `.env.example` com placeholders. |
 | **Audit log append-only** | Toda ação sensível registrada. Sem update/delete no log. |
 | **LGPD by design** | Base legal por lead, consent log, endpoints de portabilidade e deleção. |
+
+---
+
+## Design System
+
+O design system completo está documentado em [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
+
+**Resumo:** Dark-first, OKLCH tokens, Geist Sans/Mono + Fraunces display, grid 4px, corpo UI 13px. Accent âmbar/lima (`oklch(0.82 0.17 85)`) dialogando com a identidade visual do Coda Comunidade. shadcn/ui como esqueleto, 100% reestilizado. Motion com curvas autorais via Framer Motion. Duas densidades (comfortable/compact). WCAG 2.2 AA mínimo.
 
 ---
 

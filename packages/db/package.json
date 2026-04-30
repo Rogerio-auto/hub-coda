@@ -1,0 +1,41 @@
+{
+  "name": "@hub/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema/index.ts",
+    "./client": "./src/client.ts",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "lint": "biome check src",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "generate": "drizzle-kit generate",
+    "migrate": "tsx src/migrate.ts",
+    "push": "drizzle-kit push",
+    "check": "drizzle-kit check",
+    "studio": "drizzle-kit studio",
+    "seed": "tsx src/seed.ts"
+  },
+  "dependencies": {
+    "@hub/shared": "workspace:*",
+    "drizzle-orm": "^0.45.2",
+    "postgres": "3.4.5"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "9.3.0",
+    "@types/node": "22.10.2",
+    "@vitest/coverage-v8": "^2.1.9",
+    "dotenv": "16.4.7",
+    "drizzle-kit": "^0.31.1",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2",
+    "vitest": "^2.1.9"
+  }
+}
